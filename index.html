@@ -16,6 +16,8 @@
             color: #e2e8f0;
             margin: 0;
             padding: 0;
+            min-height: 100dvh;
+            width: 100%;
             overflow-x: hidden;
         }
 
@@ -310,9 +312,9 @@
         }
     </style>
 </head>
-<body class="min-h-screen w-full flex flex-col items-center px-3 py-3 sm:py-5">
-    <!-- Khung chứa chính giới hạn chiều rộng hợp lý cho cả mobile và desktop -->
-    <div class="w-full max-w-md flex flex-col">
+<body class="min-h-dvh w-full flex flex-col items-center justify-start px-3 py-3 sm:px-6 sm:py-6">
+    <!-- Khung chứa chính co giãn mượt theo kích thước khung hiển thị (mobile, dọc, ngang, tablet) -->
+    <div class="w-full max-w-[540px] md:max-w-[680px] flex flex-col">
 
         <!-- THANH ĐIỀU HƯỚNG SẮC XANH LÁ (GÓC VUÔNG BO NHẸ) -->
         <header class="w-full flex items-center justify-between gap-1.5 py-0.5 relative">
@@ -533,8 +535,8 @@
         <main class="w-full flex flex-col items-start">
 
             <!-- Hàng chứa ảnh bìa thu nhỏ/phóng to và cụm 4 ô vuông bên phải -->
-            <div class="w-full flex items-start justify-between gap-3">
-                <section id="banner-card" class="banner-smooth relative w-full h-[185px] rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
+            <div class="w-full flex items-start justify-between gap-3 sm:gap-4">
+                <section id="banner-card" class="banner-smooth relative w-full h-[185px] sm:h-[225px] rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
                     <svg id="banner-default-svg" class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -590,7 +592,7 @@
                        class="hidden"/>
 
                 <!-- CỤM 4 Ô VUÔNG KHI THU NHỎ ẢNH BÌA -->
-                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] grid grid-cols-2 grid-rows-2 gap-1.5">
+                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2">
                     <button onclick="triggerBannerUpload()"
                             aria-label="Tải ảnh bìa Bettanos Team"
                             title="Tải ảnh bìa (CREATE A GROUP 25/2/2023)"
@@ -1318,17 +1320,17 @@
 
                 if (isBannerExpanded) {
                     if (miniGrid) miniGrid.classList.add('hidden');
-                    banner.classList.remove('w-[140px]', 'h-[140px]', 'rounded-lg');
-                    banner.classList.add('w-full', 'h-[185px]', 'rounded-xl');
+                    banner.classList.remove('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
+                    banner.classList.add('w-full', 'h-[185px]', 'sm:h-[225px]', 'rounded-xl');
 
                     textBox.classList.remove('bottom-2', 'left-2.5', 'right-10');
                     textBox.classList.add('bottom-3', 'left-3.5', 'right-14');
 
                     title.classList.remove('text-xs', 'leading-snug');
-                    title.classList.add('text-xl', 'leading-tight');
+                    title.classList.add('text-xl', 'sm:text-2xl', 'leading-tight');
 
                     subtitle.classList.remove('text-[8px]', 'mt-0');
-                    subtitle.classList.add('text-[11px]', 'mt-0.5');
+                    subtitle.classList.add('text-[11px]', 'sm:text-xs', 'mt-0.5');
 
                     toggleBtn.classList.remove('bottom-2', 'right-2', 'w-7', 'h-7');
                     toggleBtn.classList.add('bottom-2.5', 'right-2.5', 'w-9', 'h-9');
@@ -1337,17 +1339,17 @@
                     iconExpand.classList.add('hidden');
                     showToast('Chế Độ Phóng To');
                 } else {
-                    banner.classList.remove('w-full', 'h-[185px]', 'rounded-xl');
-                    banner.classList.add('w-[140px]', 'h-[140px]', 'rounded-lg');
+                    banner.classList.remove('w-full', 'h-[185px]', 'sm:h-[225px]', 'rounded-xl');
+                    banner.classList.add('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
                     if (miniGrid) miniGrid.classList.remove('hidden');
 
                     textBox.classList.remove('bottom-3', 'left-3.5', 'right-14');
                     textBox.classList.add('bottom-2', 'left-2.5', 'right-10');
 
-                    title.classList.remove('text-xl', 'leading-tight');
+                    title.classList.remove('text-xl', 'sm:text-2xl', 'leading-tight');
                     title.classList.add('text-xs', 'leading-snug');
 
-                    subtitle.classList.remove('text-[11px]', 'mt-0.5');
+                    subtitle.classList.remove('text-[11px]', 'sm:text-xs', 'mt-0.5');
                     subtitle.classList.add('text-[8px]', 'mt-0');
 
                     toggleBtn.classList.remove('bottom-2.5', 'right-2.5', 'w-9', 'h-9');
