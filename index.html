@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HungPhanVN - MineCraftSV</title></title>
+    <title>HungPhanVN - MineCraftSV</title>
     <!-- Tải Tailwind CSS để xây dựng bố cục responsive -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter hỗ trợ tiếng Việt rõ nét -->
@@ -185,6 +185,108 @@
         .sound-wave-bar {
             transform-origin: center;
             animation: soundWaveBar 0.75s ease-in-out infinite;
+        }
+
+        /* Hiệu ứng lấp lánh cho đường kẻ gạch dưới thanh icon */
+        @keyframes dividerSparkleForward {
+            0% {
+                left: -18%;
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.95;
+            }
+            85% {
+                opacity: 0.95;
+            }
+            100% {
+                left: 105%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes dividerSparkleReverse {
+            0% {
+                left: 105%;
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.95;
+            }
+            85% {
+                opacity: 0.95;
+            }
+            100% {
+                left: -18%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes dividerSparkleDiagOne {
+            0% {
+                left: -16%;
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                left: 105%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes dividerSparkleDiagTwo {
+            0% {
+                left: -18%;
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.9;
+            }
+            80% {
+                opacity: 0.9;
+            }
+            100% {
+                left: 105%;
+                opacity: 0;
+            }
+        }
+
+        @keyframes dividerTwinklePulse {
+            0%, 100% {
+                opacity: 0.55;
+            }
+            50% {
+                opacity: 0.95;
+            }
+        }
+
+        .sparkle-divider-line {
+            animation: dividerTwinklePulse 2.4s ease-in-out infinite;
+        }
+
+        .sparkle-glint-straight-1 {
+            animation: dividerSparkleForward 2.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .sparkle-glint-straight-2 {
+            animation: dividerSparkleForward 3.2s cubic-bezier(0.4, 0, 0.2, 1) 1.3s infinite;
+        }
+
+        .sparkle-glint-reverse {
+            animation: dividerSparkleReverse 2.9s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+        }
+
+        .sparkle-glint-diag-1 {
+            animation: dividerSparkleDiagOne 2.8s ease-in-out infinite;
+        }
+
+        .sparkle-glint-diag-2 {
+            animation: dividerSparkleDiagTwo 3.1s ease-in-out 0.6s infinite;
         }
 
         /* Nhóm icon có thể thu gọn / mở rộng mượt mà trên thanh điều hướng */
@@ -414,8 +516,18 @@
             </div>
         </header>
 
-        <!-- Đường kẻ ngang phân cách sắc xanh lá -->
-        <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-[#4ade80]/35 to-transparent my-2.5"></div>
+        <!-- Đường kẻ ngang phân cách sắc xanh lá có hiệu ứng lấp lánh ngẫu nhiên (ngược, 2 chéo, 2 thẳng) -->
+        <div id="sparkle-divider-wrap" class="relative w-full h-[6px] my-2.5 overflow-hidden flex items-center">
+            <div class="sparkle-divider-line w-full h-[1.5px] bg-gradient-to-r from-[#4ade80]/30 via-[#4ade80]/65 to-[#4ade80]/30"></div>
+            <!-- 1 tia chạy ngược -->
+            <div id="sparkle-reverse" class="sparkle-glint-reverse pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-16 h-[2px] rounded-full bg-gradient-to-r from-[#38bdf8] via-white to-transparent shadow-[0_0_8px_#38bdf8]"></div>
+            <!-- 2 tia chạy chéo -->
+            <div id="sparkle-diag-1" class="sparkle-glint-diag-1 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-[#4ade80] shadow-[0_0_8px_#4ade80]"></div>
+            <div id="sparkle-diag-2" class="sparkle-glint-diag-2 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[1.5px] rounded-full bg-gradient-to-r from-[#4ade80] via-white to-transparent shadow-[0_0_8px_#4ade80]"></div>
+            <!-- 2 tia chạy thẳng -->
+            <div id="sparkle-straight-1" class="sparkle-glint-straight-1 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-16 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-[#4ade80] shadow-[0_0_8px_#4ade80]"></div>
+            <div id="sparkle-straight-2" class="sparkle-glint-straight-2 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#4ade80] to-white shadow-[0_0_8px_#4ade80]"></div>
+        </div>
 
         <!-- KHU VỰC NỘI DUNG CHÍNH: ẢNH BÌA & TÊN -->
         <main class="w-full flex flex-col items-start">
@@ -575,6 +687,12 @@
         let lastDoubleTapSpeed = 'slow';
         let currentInnerMode = 'normal';
         let multiTapCount = 0;
+
+        // Theo dõi độ dài tích lũy của đường kẻ bên trái (đơn vị %, tích đủ 25% = 1/4 mới cho phép phóng/thu)
+        let leftSegmentAccumulated = 0;
+        const QUARTER_SEGMENT_THRESHOLD = 25;
+        let pendingBannerToggle = false;
+        let bannerToggleWatcherTimer = null;
 
         const voteOptions = [
             { id: 'banner-main', name: 'Ảnh bìa BetTanOs Team', sub: 'Create a group 25/2/2023', votes: 12, voted: false },
@@ -1156,6 +1274,37 @@
 
         function toggleBannerSize() {
             try {
+                // Kiểm tra đường kẻ bên trái: nếu chưa tích đủ 1/4 (25%) thì chờ tích đủ mới phóng/thu
+                if (leftSegmentAccumulated < QUARTER_SEGMENT_THRESHOLD) {
+                    pendingBannerToggle = true;
+                    const remainPercent = Math.max(1, Math.ceil(QUARTER_SEGMENT_THRESHOLD - leftSegmentAccumulated));
+                    showToast(`Đang tích lũy kẻ trái (${Math.floor(leftSegmentAccumulated)}%/25%), đủ 1/4 mới phóng (còn ~${remainPercent}%)`);
+
+                    if (!bannerToggleWatcherTimer) {
+                        bannerToggleWatcherTimer = setInterval(() => {
+                            if (leftSegmentAccumulated >= QUARTER_SEGMENT_THRESHOLD && pendingBannerToggle) {
+                                pendingBannerToggle = false;
+                                clearInterval(bannerToggleWatcherTimer);
+                                bannerToggleWatcherTimer = null;
+                                leftSegmentAccumulated = 0;
+                                executeBannerToggle();
+                            }
+                        }, 120);
+                    }
+                    return;
+                }
+
+                // Đã tích đủ >= 1/4 (25%): tiêu hao 1/4 và thực hiện phóng/thu ngay
+                leftSegmentAccumulated = Math.max(0, leftSegmentAccumulated - QUARTER_SEGMENT_THRESHOLD);
+                pendingBannerToggle = false;
+                executeBannerToggle();
+            } catch (err) {
+                console.error('Lỗi thu phóng ảnh bìa:', err);
+            }
+        }
+
+        function executeBannerToggle() {
+            try {
                 isBannerExpanded = !isBannerExpanded;
 
                 const banner = document.getElementById('banner-card');
@@ -1186,7 +1335,7 @@
 
                     iconCollapse.classList.remove('hidden');
                     iconExpand.classList.add('hidden');
-                    showToast('Đã phóng to ảnh bìa');
+                    showToast('Kẻ trái đủ 1/4 • Đã phóng to ảnh bìa');
                 } else {
                     banner.classList.remove('w-full', 'h-[185px]', 'rounded-xl');
                     banner.classList.add('w-[140px]', 'h-[140px]', 'rounded-lg');
@@ -1206,10 +1355,10 @@
 
                     iconCollapse.classList.add('hidden');
                     iconExpand.classList.remove('hidden');
-                    showToast('Đã thu gọn ảnh bìa');
+                    showToast('Kẻ trái đủ 1/4 • Đã thu gọn ảnh bìa');
                 }
             } catch (err) {
-                console.error('Lỗi thu phóng ảnh bìa:', err);
+                console.error('Lỗi thực thi thu phóng ảnh bìa:', err);
             }
         }
 
@@ -1222,6 +1371,69 @@
                 closePlatformMenu();
             }
         });
+
+        // Tích lũy quãng đường lấp lánh đi qua vùng kẻ bên trái (~0% -> 45% thanh kẻ)
+        setInterval(() => {
+            const sparkleEls = [
+                document.getElementById('sparkle-reverse'),
+                document.getElementById('sparkle-diag-1'),
+                document.getElementById('sparkle-diag-2'),
+                document.getElementById('sparkle-straight-1'),
+                document.getElementById('sparkle-straight-2')
+            ];
+            const wrap = document.getElementById('sparkle-divider-wrap');
+            if (!wrap) return;
+
+            const wrapRect = wrap.getBoundingClientRect();
+            if (!wrapRect.width) return;
+
+            let anyInLeftZone = false;
+            sparkleEls.forEach((el) => {
+                if (!el) return;
+                const opacity = parseFloat(window.getComputedStyle(el).opacity || '0');
+                if (opacity <= 0.12) return;
+
+                const rect = el.getBoundingClientRect();
+                const centerRatio = ((rect.left + rect.right) / 2 - wrapRect.left) / wrapRect.width;
+                // Vùng kẻ bên trái nằm khoảng 0% đến 48% chiều ngang đường kẻ
+                if (centerRatio >= -0.05 && centerRatio <= 0.48) {
+                    anyInLeftZone = true;
+                }
+            });
+
+            if (anyInLeftZone) {
+                leftSegmentAccumulated = Math.min(100, leftSegmentAccumulated + 4.5);
+            }
+        }, 100);
+
+        // Điều phối nhịp lấp lánh ngẫu nhiên: chạy ngược -> 2 tia đi chéo -> 2 tia đi thẳng
+        function triggerRandomSparkleSequence() {
+            const rev = document.getElementById('sparkle-reverse');
+            const d1 = document.getElementById('sparkle-diag-1');
+            const d2 = document.getElementById('sparkle-diag-2');
+            const s1 = document.getElementById('sparkle-straight-1');
+            const s2 = document.getElementById('sparkle-straight-2');
+            if (!rev || !d1 || !d2 || !s1 || !s2) return;
+
+            const items = [rev, d1, d2, s1, s2];
+            items.forEach((el) => {
+                el.style.animation = 'none';
+                void el.offsetWidth;
+            });
+
+            const jitter = () => (Math.random() * 0.45).toFixed(2);
+            // Pha 1: đi ngược lại
+            rev.style.animation = `dividerSparkleReverse 1.35s cubic-bezier(0.4, 0, 0.2, 1) ${jitter()}s 1 forwards`;
+            // Pha 2: 2 cái đi chéo
+            d1.style.animation = `dividerSparkleDiagOne 1.45s ease-in-out ${(1.15 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
+            d2.style.animation = `dividerSparkleDiagTwo 1.45s ease-in-out ${(1.35 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
+            // Pha 3: 2 cái đi thẳng
+            s1.style.animation = `dividerSparkleForward 1.4s cubic-bezier(0.4, 0, 0.2, 1) ${(2.55 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
+            s2.style.animation = `dividerSparkleForward 1.4s cubic-bezier(0.4, 0, 0.2, 1) ${(2.85 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
+        }
+
+        triggerRandomSparkleSequence();
+        setInterval(triggerRandomSparkleSequence, 4600);
     </script>
 </body>
 </html>
