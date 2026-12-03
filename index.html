@@ -9,10 +9,21 @@
     <!-- Font Inter hỗ trợ tiếng Việt rõ nét -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        /* Thiết lập font chữ và màu nền tối ánh rêu đồng bộ */
+        /* Thiết lập font chữ và màu nền tối đồng bộ cho mọi thiết bị */
+        :root {
+            --bg-main: #090c0b;
+            --panel-bg: #15191d;
+            --accent-green: #4ade80;
+            --accent-sky: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #090c0b;
+            background-color: var(--bg-main);
             color: #e2e8f0;
             margin: 0;
             padding: 0;
@@ -21,22 +32,76 @@
             overflow-x: hidden;
         }
 
-        /* Khung thẻ sắc xanh lá tối đặc trưng (không dùng kính mờ glass) */
+        /* Khung thẻ sắc xanh lá tối đặc trưng */
         .green-panel {
-            background-color: #15191d;
+            background-color: var(--panel-bg);
             border: 1px solid rgba(74, 222, 128, 0.35);
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
         }
 
-        /* Chuyển động ảnh bìa mượt mà không gây nhảy khung */
+        /* Chuyển động ảnh bìa mượt mà */
         .banner-smooth {
             transition: width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
                         height 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-                        border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+                        border-radius 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: width, height;
         }
 
-        /* Hiệu ứng phản hồi mượt mà cho các nút bấm */
+        /* Hiệu ứng nhảy ra khi bấm phóng to ảnh bìa */
+        @keyframes bannerJumpOut {
+            0% {
+                transform: scale(0.92) translateY(8px);
+                box-shadow: 0 4px 14px rgba(74, 222, 128, 0.12);
+            }
+            55% {
+                transform: scale(1.025) translateY(-4px);
+                box-shadow: 0 14px 32px rgba(74, 222, 128, 0.22);
+            }
+            100% {
+                transform: scale(1) translateY(0);
+                box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        /* Hiệu ứng nhảy vô khi bấm thu nhỏ ảnh bìa */
+        @keyframes bannerJumpIn {
+            0% {
+                transform: scale(1.03) translateY(-3px);
+            }
+            55% {
+                transform: scale(0.95) translateY(4px);
+            }
+            100% {
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .banner-jump-out {
+            animation: bannerJumpOut 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        .banner-jump-in {
+            animation: bannerJumpIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Hiệu ứng hiện mượt cho cụm 4 nút khi thu nhỏ ảnh bìa */
+        @keyframes miniGridPopIn {
+            0% {
+                opacity: 0;
+                transform: translateX(10px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+        }
+
+        .mini-grid-enter {
+            animation: miniGridPopIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Hiệu ứng phản hồi nút bấm */
         .action-btn {
             transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
                         background-color 0.2s ease,
@@ -45,73 +110,41 @@
         }
 
         .action-btn:active {
-            transform: scale(0.93);
+            transform: scale(0.94);
         }
 
-        /* Vòng tròn nét gạch xoay xoay bao quanh lớp tài khoản */
+        /* Vòng tròn nét gạch xoay quanh tài khoản */
         @keyframes spinDashedRing {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
-        /* Vòng tròn bên trong xoay tự do: nhanh 5s rồi chậm 2s (chu kỳ 7s) */
+        /* Vòng tròn bên trong: nhanh 5s rồi chậm 2s (chu kỳ 7s) */
         @keyframes spinInnerFreeCycle {
-            0% {
-                transform: rotate(0deg);
-            }
-            71.428% {
-                transform: rotate(1080deg);
-            }
-            100% {
-                transform: rotate(1200deg);
-            }
+            0% { transform: rotate(0deg); }
+            71.428% { transform: rotate(1080deg); }
+            100% { transform: rotate(1200deg); }
         }
 
-        /* Chế độ xoay nhanh liên tục khi bấm 2 lần */
         @keyframes spinInnerFastMode {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
-        /* Chế độ xoay chậm mượt liên tục khi bấm 2 lần tiếp theo */
         @keyframes spinInnerSlowMode {
-            from {
-                transform: rotate(0deg);
-            }
-            to {
-                transform: rotate(360deg);
-            }
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
-        /* Chế độ bấm 4 lần: đồng bộ tốc độ 6s với lớp kẻ gạch nhưng giữ độ lệch góc tự nhiên */
         @keyframes spinInnerMatchDashedOffset {
-            0% {
-                transform: rotate(45deg);
-            }
-            100% {
-                transform: rotate(405deg);
-            }
+            0% { transform: rotate(45deg); }
+            100% { transform: rotate(405deg); }
         }
 
-        /* Chế độ bấm 3 lần: 5s nhanh rồi 5s chậm (chu kỳ 10s) */
         @keyframes spinInner5sFast5sSlow {
-            0% {
-                transform: rotate(0deg);
-            }
-            50% {
-                transform: rotate(1080deg);
-            }
-            100% {
-                transform: rotate(1260deg);
-            }
+            0% { transform: rotate(0deg); }
+            50% { transform: rotate(1080deg); }
+            100% { transform: rotate(1260deg); }
         }
 
         .dashed-spin-ring {
@@ -150,30 +183,19 @@
             animation: none !important;
         }
 
-        /* Hình vuông mờ ảo hiện nhẹ khi bấm vào tài khoản */
         .account-blur-square {
-            transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+            transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.25s ease;
         }
 
         /* Hiệu ứng sóng âm thanh cho nút Micro */
         @keyframes micRipple {
-            0% {
-                transform: scale(0.85);
-                opacity: 0.75;
-            }
-            100% {
-                transform: scale(1.65);
-                opacity: 0;
-            }
+            0% { transform: scale(0.85); opacity: 0.75; }
+            100% { transform: scale(1.65); opacity: 0; }
         }
 
         @keyframes soundWaveBar {
-            0%, 100% {
-                transform: scaleY(0.32);
-            }
-            50% {
-                transform: scaleY(1);
-            }
+            0%, 100% { transform: scaleY(0.32); }
+            50% { transform: scaleY(1); }
         }
 
         .mic-ripple-ring {
@@ -189,82 +211,38 @@
             animation: soundWaveBar 0.75s ease-in-out infinite;
         }
 
-        /* Hiệu ứng lấp lánh cho đường kẻ gạch dưới thanh icon */
+        /* Tia sáng chạy thẳng tắp trên đường kẻ ngang */
         @keyframes dividerSparkleForward {
-            0% {
-                left: -18%;
-                opacity: 0;
-            }
-            15% {
-                opacity: 0.95;
-            }
-            85% {
-                opacity: 0.95;
-            }
-            100% {
-                left: 105%;
-                opacity: 0;
-            }
+            0% { left: -18%; opacity: 0; }
+            15% { opacity: 0.95; }
+            85% { opacity: 0.95; }
+            100% { left: 105%; opacity: 0; }
         }
 
         @keyframes dividerSparkleReverse {
-            0% {
-                left: 105%;
-                opacity: 0;
-            }
-            15% {
-                opacity: 0.95;
-            }
-            85% {
-                opacity: 0.95;
-            }
-            100% {
-                left: -18%;
-                opacity: 0;
-            }
+            0% { left: 105%; opacity: 0; }
+            15% { opacity: 0.95; }
+            85% { opacity: 0.95; }
+            100% { left: -18%; opacity: 0; }
         }
 
         @keyframes dividerSparkleDiagOne {
-            0% {
-                left: -16%;
-                opacity: 0;
-            }
-            20% {
-                opacity: 0.9;
-            }
-            80% {
-                opacity: 0.9;
-            }
-            100% {
-                left: 105%;
-                opacity: 0;
-            }
+            0% { left: -16%; opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.9; }
+            100% { left: 105%; opacity: 0; }
         }
 
         @keyframes dividerSparkleDiagTwo {
-            0% {
-                left: -18%;
-                opacity: 0;
-            }
-            20% {
-                opacity: 0.9;
-            }
-            80% {
-                opacity: 0.9;
-            }
-            100% {
-                left: 105%;
-                opacity: 0;
-            }
+            0% { left: -18%; opacity: 0; }
+            20% { opacity: 0.9; }
+            80% { opacity: 0.9; }
+            100% { left: 105%; opacity: 0; }
         }
 
         @keyframes dividerTwinklePulse {
-            0%, 100% {
-                opacity: 0.55;
-            }
-            50% {
-                opacity: 0.95;
-            }
+            0%, 100% { opacity: 0.55; }
+            50% { opacity: 0.95; }
         }
 
         .sparkle-divider-line {
@@ -291,12 +269,12 @@
             animation: dividerSparkleDiagTwo 3.1s ease-in-out 0.6s infinite;
         }
 
-        /* Nhóm icon có thể thu gọn / mở rộng mượt mà trên thanh điều hướng */
+        /* Nhóm icon có thể thu gọn / mở rộng mượt mà */
         .collapsible-group {
             display: flex;
             align-items: center;
             overflow: hidden;
-            max-width: 150px;
+            max-width: 160px;
             opacity: 1;
             transition: max-width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
                         opacity 0.25s ease,
@@ -311,28 +289,63 @@
             pointer-events: none;
         }
 
-        /* Tối ưu hiển thị full chiều ngang trên màn hình TV / màn hình ngang (16:9) */
-        @media (min-width: 1024px) {
+        /* ============================
+           1. ĐIỆN THOẠI (< 768px)
+           ============================ */
+        .device-shell {
+            width: 100%;
+            max-width: 540px;
+            margin: 0 auto;
+        }
+
+        /* ============================
+           2. PC / LAPTOP (768px - 1279px)
+           ============================ */
+        @media (min-width: 768px) {
+            body {
+                padding: 1.25rem 1.5rem 2rem;
+            }
+
+            .device-shell {
+                max-width: 960px;
+            }
+
+            #banner-card.banner-mini {
+                width: 200px !important;
+                height: 200px !important;
+                aspect-ratio: 1 / 1 !important;
+            }
+        }
+
+        /* ============================
+           3. TIVI / MÀN HÌNH RỘNG (>= 1280px hoặc ngang 16:9)
+           ============================ */
+        @media (min-width: 1280px) {
             body {
                 display: block;
                 min-height: 100vh;
+                padding: 1rem 2rem 2rem;
             }
 
-            .tv-shell {
+            .device-shell {
                 max-width: 100% !important;
                 width: 100% !important;
-                min-height: auto;
-                padding-left: 1.5rem;
-                padding-right: 1.5rem;
             }
 
             #banner-card {
                 width: 100% !important;
                 aspect-ratio: 16 / 9 !important;
-                max-height: 62vh !important;
+                max-height: 58vh !important;
             }
 
-            /* Giữ màu icon xanh ngọc/xanh lá rõ nét trên màn hình TV, tránh bị sáng trắng lóa */
+            #banner-card.banner-mini {
+                width: 220px !important;
+                height: 220px !important;
+                aspect-ratio: 1 / 1 !important;
+                max-height: 220px !important;
+            }
+
+            /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng lóa */
             header .action-btn {
                 color: #4ade80;
             }
@@ -348,29 +361,25 @@
         }
     </style>
 </head>
-<body class="min-h-dvh w-full flex flex-col items-center justify-start px-3 py-3 sm:px-6 sm:py-6">
-    <!-- Khung chứa chính co giãn mượt theo kích thước khung hiển thị và phủ full chiều ngang trên màn hình lớn 16:9 -->
-    <div class="tv-shell w-full max-w-[540px] md:max-w-[760px] flex flex-col">
+<body class="min-h-dvh w-full flex flex-col items-center justify-start px-3 py-3">
+    <div id="app-shell" class="device-shell flex flex-col">
 
-        <!-- THANH ĐIỀU HƯỚNG SẮC XANH LÁ (GÓC VUÔNG BO NHẸ) -->
+        <!-- THANH ĐIỀU HƯỚNG -->
         <header class="w-full flex items-center justify-between gap-1.5 py-0.5 relative">
 
-            <!-- Cụm Bên Trái: Nút 3 gạch ngang + Nhóm 3 icon thu phóng -->
+            <!-- Cụm Bên Trái: Nút 3 gạch ngang + Nhóm 3 icon + Nút Thu phóng -->
             <nav id="left-pill" class="green-panel rounded-xl p-1 flex items-center shrink-0 transition-all duration-300">
-                <!-- 1. Nút 3 gạch ngang (Luôn hiển thị bên trái) -->
                 <button onclick="showToast('Đã mở menu')" aria-label="Menu"
-                        class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/15 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/15 shrink-0">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
 
-                <!-- Nhóm 3 icon ở giữa: Bánh quy, Trang chủ, Tìm kiếm -->
-                <div id="middle-icons" class="collapsible-group gap-0.5 mx-0.5">
-                    <!-- 2. Nút Bánh quy trắng sắc nét (Bấm mở bảng 4 nền tảng) -->
+                <div id="middle-icons" class="collapsible-group gap-0.5 md:gap-1 mx-0.5">
                     <button id="cookie-btn" onclick="togglePlatformMenu(event)" aria-label="Nền tảng"
-                            class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                            class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
+                        <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
                             <path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/>
                             <path d="M8.5 8.5v.01"/>
                             <path d="M16 15.5v.01"/>
@@ -380,31 +389,28 @@
                         </svg>
                     </button>
 
-                    <!-- 3. Nút Trang chủ -->
                     <button onclick="showToast('Đang ở trang chủ Bettanos')" aria-label="Trang chủ"
-                            class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
+                        <svg class="w-4 h-4 md:w-5 md:h-5" fill="currentColor" viewBox="0 0 24 24">
                             <path d="M11.47 3.84a.75.75 0 011.06 0l8.69 8.69a.75.75 0 101.06-1.06l-8.689-8.69a2.25 2.25 0 00-3.182 0l-8.69 8.69a.75.75 0 001.061 1.06l8.69-8.69z"/>
                             <path d="M12 5.432l8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15a.75.75 0 01-.75-.75v-4.5a.75.75 0 00-.75-.75h-3a.75.75 0 00-.75.75V21a.75.75 0 01-.75.75H5.625a1.875 1.875 0 01-1.875-1.875v-6.198a2.29 2.29 0 00.091-.086L12 5.43z"/>
                         </svg>
                     </button>
 
-                    <!-- 4. Nút Tìm kiếm -->
                     <button id="open-search-btn" onclick="openSearchMode()" aria-label="Mở tìm kiếm"
-                            class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-white hover:bg-[#4ade80]/15 shrink-0">
+                        <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/>
                         </svg>
                     </button>
                 </div>
 
-                <!-- 5. Nút Thu Nhỏ / Phóng To Thanh Menu -->
                 <button id="toggle-nav-btn" onclick="toggleNav()" aria-label="Thu phóng menu"
-                        class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/20 shrink-0">
-                    <svg id="nav-icon-collapse" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/20 shrink-0">
+                    <svg id="nav-icon-collapse" class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 14h6m0 0v6m0-6L3 21M20 10h-6m0 0V4m0 6l7-7"/>
                     </svg>
-                    <svg id="nav-icon-expand" class="w-4 h-4 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg id="nav-icon-expand" class="w-4 h-4 md:w-5 md:h-5 hidden" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6m0 0v6m0-6l-7 7M9 21H3m0 0v-6m0 6l7-7"/>
                     </svg>
                 </button>
@@ -413,8 +419,8 @@
             <!-- Ô TÌM KIẾM DÀI Ở GIỮA -->
             <div id="search-bar-center" class="hidden flex-1 min-w-0 green-panel rounded-xl p-1 flex items-center gap-1 transition-all duration-300">
                 <button onclick="closeSearchMode()" aria-label="Tắt tìm kiếm" title="Tắt tìm kiếm"
-                        class="action-btn w-8 h-8 rounded-lg flex items-center justify-center text-[#4ade80] bg-[#4ade80]/15 hover:bg-rose-500/20 hover:text-rose-400 shrink-0">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        class="action-btn w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-[#4ade80] bg-[#4ade80]/15 hover:bg-rose-500/20 hover:text-rose-400 shrink-0">
+                    <svg class="w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <circle cx="11" cy="11" r="7"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 11h5"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35"/>
@@ -425,13 +431,12 @@
                        type="text"
                        placeholder="Nhập từ khóa cần tìm..."
                        onkeydown="if(event.key==='Enter') showToast('Đang tìm: ' + this.value)"
-                       class="flex-1 min-w-0 bg-transparent text-xs text-slate-100 placeholder-slate-400 focus:outline-none px-1.5"/>
+                       class="flex-1 min-w-0 bg-transparent text-xs md:text-sm text-slate-100 placeholder-slate-400 focus:outline-none px-2"/>
 
-                <!-- Dải sóng âm thanh + biểu tượng mic hiện khi bấm nút Micro -->
                 <div id="voice-wave-box" class="hidden flex-1 min-w-0 flex items-center justify-between gap-2 px-1.5">
                     <div class="flex items-center gap-1.5 min-w-0">
                         <span class="w-2 h-2 rounded-full bg-[#4ade80] animate-ping shrink-0"></span>
-                        <span class="text-[11px] font-medium text-[#4ade80] truncate">Đang nghe...</span>
+                        <span class="text-[11px] md:text-xs font-medium text-[#4ade80] truncate">Đang nghe...</span>
                     </div>
                     <div class="flex items-center gap-[3px] h-4 shrink-0" aria-hidden="true">
                         <span class="sound-wave-bar w-[2.5px] h-3.5 rounded-full bg-[#4ade80]" style="animation-delay: 0s;"></span>
@@ -443,18 +448,18 @@
                 </div>
 
                 <button id="mic-btn" onclick="toggleVoiceListening()" aria-label="Tìm kiếm bằng giọng nói" title="Micro"
-                        class="action-btn relative w-8 h-8 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/15 shrink-0 overflow-visible">
+                        class="action-btn relative w-8 h-8 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/15 shrink-0 overflow-visible">
                     <span id="mic-ripple-1" class="hidden pointer-events-none absolute inset-0 rounded-lg border border-[#4ade80]/70 mic-ripple-ring"></span>
                     <span id="mic-ripple-2" class="hidden pointer-events-none absolute inset-0 rounded-lg border border-[#38bdf8]/60 mic-ripple-ring-delay"></span>
-                    <svg class="relative z-10 w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                    <svg class="relative z-10 w-4 h-4 md:w-5 md:h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/>
                     </svg>
                 </button>
             </div>
 
-            <!-- Cụm Bên Phải: Icon Tài khoản có vòng tròn nét gạch xoay xoay & Nút 3 chấm -->
+            <!-- Cụm Bên Phải: Tài khoản + 3 chấm -->
             <div id="right-pill" class="green-panel rounded-xl p-1 flex items-center gap-0.5 shrink-0 transition-all duration-300">
-                <div class="relative w-8 h-8 flex items-center justify-center shrink-0">
+                <div class="relative w-8 h-8 md:w-9 md:h-9 flex items-center justify-center shrink-0">
                     <span id="account-blur-square"
                           class="account-blur-square pointer-events-none absolute inset-0 rounded-lg bg-[#4ade80]/15 backdrop-blur-sm opacity-0 scale-95 z-10"></span>
 
@@ -487,7 +492,7 @@
                             ontouchstart="triggerAccountBlurSquare()"
                             aria-label="Tài khoản"
                             title="Tài khoản (1x mặc định, 2x nhanh/chậm, 3x 5s/5s, 4x theo nét gạch, 5x ẩn)"
-                            class="action-btn relative z-30 w-6 h-6 rounded-full flex items-center justify-center text-[#4ade80] bg-[#15191d] hover:bg-[#4ade80]/20">
+                            class="action-btn relative z-30 w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center text-[#4ade80] bg-[#15191d] hover:bg-[#4ade80]/20">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                         </svg>
@@ -495,7 +500,7 @@
                 </div>
 
                 <button id="more-dots-btn" onclick="showToast('Tùy chọn khác')" aria-label="Thêm"
-                        class="action-btn w-7 h-8 rounded-lg flex items-center justify-center text-slate-300 hover:bg-[#4ade80]/15 shrink-0">
+                        class="action-btn w-7 h-8 md:w-8 md:h-9 rounded-lg flex items-center justify-center text-slate-300 hover:bg-[#4ade80]/15 shrink-0">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                         <circle cx="12" cy="5" r="1.75"/>
                         <circle cx="12" cy="12" r="1.75"/>
@@ -504,8 +509,8 @@
                 </button>
             </div>
 
-            <!-- Ô NỀN TẢNG NỔI KHI BẤM NÚT BÁNH QUY -->
-            <div id="platform-popover" class="hidden absolute top-12 left-0 w-full green-panel rounded-xl p-2.5 z-40">
+            <!-- BẢNG 4 NỀN TẢNG KHI BẤM BÁNH QUY -->
+            <div id="platform-popover" class="hidden absolute top-12 left-0 w-full max-w-md green-panel rounded-xl p-2.5 z-40">
                 <div class="flex items-center justify-between px-1.5 pb-2 border-b border-[#4ade80]/20 mb-2">
                     <span class="text-[11px] font-semibold tracking-wider text-[#4ade80] uppercase">Nền tảng kết nối</span>
                     <button onclick="closePlatformMenu()" class="text-[11px] text-slate-400 hover:text-[#4ade80] px-1.5 py-0.5 rounded-md hover:bg-[#4ade80]/10">Đóng</button>
@@ -554,23 +559,18 @@
             </div>
         </header>
 
-        <!-- Đường kẻ ngang phân cách sắc xanh lá có hiệu ứng lấp lánh ngẫu nhiên (ngược, 2 chéo, 2 thẳng) -->
+        <!-- ĐƯỜNG KẺ NGANG LẤP LÁNH -->
         <div id="sparkle-divider-wrap" class="relative w-full h-[6px] my-2.5 overflow-hidden flex items-center">
             <div class="sparkle-divider-line w-full h-[1.5px] bg-gradient-to-r from-[#4ade80]/30 via-[#4ade80]/65 to-[#4ade80]/30"></div>
-            <!-- 1 tia chạy ngược -->
             <div id="sparkle-reverse" class="sparkle-glint-reverse pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-16 h-[2px] rounded-full bg-gradient-to-r from-[#38bdf8] via-white to-transparent shadow-[0_0_8px_#38bdf8]"></div>
-            <!-- 2 tia chạy chéo -->
             <div id="sparkle-diag-1" class="sparkle-glint-diag-1 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[1.5px] rounded-full bg-gradient-to-r from-transparent via-white to-[#4ade80] shadow-[0_0_8px_#4ade80]"></div>
             <div id="sparkle-diag-2" class="sparkle-glint-diag-2 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[1.5px] rounded-full bg-gradient-to-r from-[#4ade80] via-white to-transparent shadow-[0_0_8px_#4ade80]"></div>
-            <!-- 2 tia chạy thẳng -->
             <div id="sparkle-straight-1" class="sparkle-glint-straight-1 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-16 h-[2px] rounded-full bg-gradient-to-r from-transparent via-white to-[#4ade80] shadow-[0_0_8px_#4ade80]"></div>
             <div id="sparkle-straight-2" class="sparkle-glint-straight-2 pointer-events-none absolute top-1/2 -translate-y-1/2 left-0 w-14 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#4ade80] to-white shadow-[0_0_8px_#4ade80]"></div>
         </div>
 
-        <!-- KHU VỰC NỘI DUNG CHÍNH: ẢNH BÌA & TÊN -->
+        <!-- NỘI DUNG CHÍNH -->
         <main class="w-full flex flex-col items-start">
-
-            <!-- Hàng chứa ảnh bìa thu nhỏ/phóng to và cụm 4 ô vuông bên phải -->
             <div class="w-full flex items-start justify-between gap-3 sm:gap-4">
                 <section id="banner-card" class="banner-smooth relative w-full aspect-video rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
                     <svg id="banner-default-svg" class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
@@ -599,11 +599,11 @@
 
                     <div class="absolute inset-0 bg-gradient-to-t from-[#090c0b]/90 via-[#090c0b]/25 to-transparent pointer-events-none"></div>
 
-                    <div id="banner-text-box" class="absolute bottom-3 left-3.5 right-14 z-10 pointer-events-none transition-all duration-500">
-                        <h1 id="banner-title" class="text-xl font-extrabold tracking-tight text-[#38bdf8] leading-tight drop-shadow transition-all duration-500">
+                    <div id="banner-text-box" class="absolute bottom-3 left-3.5 right-14 z-10 pointer-events-none transition-all duration-300">
+                        <h1 id="banner-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#38bdf8] leading-tight drop-shadow transition-all duration-300">
                             BETTANOS TEAM
                         </h1>
-                        <p id="banner-subtitle" class="text-[11px] font-bold tracking-widest text-[#4ade80] uppercase mt-0.5 drop-shadow transition-all duration-500">
+                        <p id="banner-subtitle" class="text-[11px] sm:text-xs font-bold tracking-widest text-[#4ade80] uppercase mt-0.5 drop-shadow transition-all duration-300">
                             CREATE A GROUP 25/2/2023
                         </p>
                     </div>
@@ -611,7 +611,7 @@
                     <button id="toggle-banner-btn"
                             onclick="toggleBannerSize()"
                             aria-label="Thu gọn hoặc phóng to ảnh bìa"
-                            class="action-btn green-panel absolute bottom-2.5 right-2.5 w-9 h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/20 hover:border-[#4ade80]/70 z-20 transition-all duration-500">
+                            class="action-btn green-panel absolute bottom-2.5 right-2.5 w-9 h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/20 hover:border-[#4ade80]/70 z-20 transition-all duration-300">
                         <svg id="banner-icon-collapse" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M4 14h6m0 0v6m0-6L3 21M20 10h-6m0 0V4m0 6l7-7"/>
                         </svg>
@@ -628,14 +628,14 @@
                        class="hidden"/>
 
                 <!-- CỤM 4 Ô VUÔNG KHI THU NHỎ ẢNH BÌA -->
-                <div id="mini-actions-grid" class="hidden flex-1 aspect-video grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2">
+                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] md:h-[200px] xl:h-[220px] grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3">
                     <button onclick="triggerBannerUpload()"
                             aria-label="Tải ảnh bìa Bettanos Team"
-                            title="Tải ảnh bìa (CREATE A GROUP 25/2/2023)"
+                            title="Tải ảnh bìa"
                             class="action-btn green-panel relative overflow-hidden rounded-lg flex flex-col items-center justify-center text-[#4ade80] hover:border-[#4ade80] hover:bg-[#4ade80]/15 p-1">
                         <span id="mini-upload-preview"
                               class="absolute inset-0 bg-[#142b20]/45 pointer-events-none transition-all duration-300"></span>
-                        <svg class="relative z-10 w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="relative z-10 w-5 h-5 md:w-6 md:h-6 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/>
                         </svg>
                     </button>
@@ -645,7 +645,7 @@
                             title="Bình chọn ảnh"
                             class="action-btn green-panel relative overflow-hidden rounded-lg flex items-center justify-center text-amber-300 hover:border-[#4ade80] hover:bg-[#4ade80]/15 p-1">
                         <span class="absolute inset-0 bg-amber-500/10 pointer-events-none"></span>
-                        <svg class="relative z-10 w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="relative z-10 w-5 h-5 md:w-6 md:h-6 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z"/>
                         </svg>
                     </button>
@@ -655,24 +655,24 @@
                             title="Chia sẻ ảnh"
                             class="action-btn green-panel relative overflow-hidden rounded-lg flex items-center justify-center text-sky-300 hover:border-sky-400/70 hover:bg-sky-500/15 p-1">
                         <span class="absolute inset-0 bg-sky-500/10 pointer-events-none"></span>
-                        <svg class="relative z-10 w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="relative z-10 w-5 h-5 md:w-6 md:h-6 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z"/>
                         </svg>
                     </button>
 
                     <button onclick="showToast('Tài khoản: Bettanos Team • Create a group 25/2/2023')"
                             aria-label="Xem người dùng"
-                            title="Người dùng (Bettanos Team)"
+                            title="Người dùng"
                             class="action-btn green-panel relative overflow-hidden rounded-lg flex items-center justify-center text-[#4ade80] hover:border-[#4ade80] hover:bg-[#4ade80]/15 p-1">
                         <span class="absolute inset-0 bg-[#4ade80]/10 pointer-events-none"></span>
-                        <svg class="relative z-10 w-5 h-5 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <svg class="relative z-10 w-5 h-5 md:w-6 md:h-6 drop-shadow" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                         </svg>
                     </button>
                 </div>
             </div>
 
-            <!-- DANH SÁCH BÌNH CHỌN KHI BẤM NÚT NGÔI SAO -->
+            <!-- DANH SÁCH BÌNH CHỌN -->
             <div id="vote-list-card" class="hidden w-full mt-3 green-panel rounded-xl p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2 px-1 pb-1.5 border-b border-[#4ade80]/20">
                     <div class="flex items-center gap-1.5 min-w-0">
@@ -683,11 +683,10 @@
                         Đóng
                     </button>
                 </div>
-
                 <div id="vote-items-container" class="flex flex-col gap-1.5"></div>
             </div>
 
-            <!-- Ô VUÔNG HIỂN THỊ HÌNH CHỤP KHI BẤM NÚT SHARE -->
+            <!-- Ô XEM TRƯỚC ẢNH CHIA SẺ -->
             <div id="share-preview-card" class="hidden w-full mt-3 green-panel rounded-xl p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2 px-1">
                     <span id="share-preview-date" class="text-xs font-bold text-[#4ade80] truncate">BetTanOs Team Photo Share</span>
@@ -700,16 +699,14 @@
                         </button>
                     </div>
                 </div>
-
                 <div id="share-preview-frame" class="w-full rounded-lg overflow-hidden bg-[#090c0b] border border-[#4ade80]/30 relative transition-all duration-300">
                     <img id="share-preview-img" src="" alt="Ảnh bìa vừa chụp" class="w-full aspect-video object-cover block mx-auto"/>
                 </div>
             </div>
-
         </main>
     </div>
 
-    <!-- Thông báo nổi (Toast) -->
+    <!-- THÔNG BÁO NỔI -->
     <div id="toast-box" class="fixed bottom-5 left-1/2 -translate-x-1/2 green-panel px-4 py-2 rounded-lg text-xs font-medium text-[#4ade80] opacity-0 pointer-events-none transition-all duration-300 translate-y-3 z-50 whitespace-nowrap">
         Thông báo
     </div>
@@ -726,7 +723,6 @@
         let currentInnerMode = 'normal';
         let multiTapCount = 0;
 
-        // Theo dõi độ dài tích lũy của đường kẻ bên trái (đơn vị %, tích đủ 25% = 1/4 mới cho phép phóng/thu)
         let leftSegmentAccumulated = 0;
         const QUARTER_SEGMENT_THRESHOLD = 25;
         let pendingBannerToggle = false;
@@ -743,7 +739,6 @@
         function toggleVoteList() {
             const card = document.getElementById('vote-list-card');
             if (!card) return;
-
             if (card.classList.contains('hidden')) {
                 renderVoteList();
                 card.classList.remove('hidden');
@@ -754,9 +749,7 @@
 
         function closeVoteList() {
             const card = document.getElementById('vote-list-card');
-            if (card) {
-                card.classList.add('hidden');
-            }
+            if (card) card.classList.add('hidden');
         }
 
         function renderVoteList() {
@@ -765,9 +758,7 @@
             if (!container) return;
 
             const totalVotes = voteOptions.reduce((sum, item) => sum + item.votes, 0);
-            if (totalBadge) {
-                totalBadge.textContent = totalVotes + ' phiếu';
-            }
+            if (totalBadge) totalBadge.textContent = totalVotes + ' phiếu';
 
             container.innerHTML = voteOptions.map((item) => {
                 const activeClass = item.voted
@@ -806,7 +797,6 @@
                 target.votes += 1;
                 showToast('Đã bình chọn: ' + target.name);
             }
-
             renderVoteList();
         }
 
@@ -873,7 +863,6 @@
             const year = now.getFullYear();
             const dateStr = `${day}/${month}/${year}`;
             const holiday = getHolidayLabelIfAny(now);
-
             return holiday ? `${holiday} • ${dateStr}` : dateStr;
         }
 
@@ -914,8 +903,8 @@
         async function shareBannerSnapshot() {
             try {
                 const canvas = document.createElement('canvas');
-                let width = 960;
-                let height = 540;
+                let width = 1280;
+                let height = 720;
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
@@ -927,13 +916,12 @@
                         const tempImg = new Image();
                         tempImg.crossOrigin = 'anonymous';
                         tempImg.onload = function () {
-                            const naturalW = tempImg.naturalWidth || tempImg.width || 960;
-                            const naturalH = tempImg.naturalHeight || tempImg.height || 540;
-                            width = 960;
-                            height = Math.max(360, Math.round((naturalH / naturalW) * width));
+                            const naturalW = tempImg.naturalWidth || tempImg.width || 1280;
+                            const naturalH = tempImg.naturalHeight || tempImg.height || 720;
+                            width = 1280;
+                            height = Math.max(480, Math.round((naturalH / naturalW) * width));
                             canvas.width = width;
                             canvas.height = height;
-
                             ctx.drawImage(tempImg, 0, 0, width, height);
                             resolve();
                         };
@@ -951,7 +939,7 @@
                     drawDefaultBannerArtwork(ctx, width, height);
                 }
 
-                const footerHeight = 90;
+                const footerHeight = 96;
                 const bottomShade = ctx.createLinearGradient(0, height - footerHeight - 24, 0, height);
                 bottomShade.addColorStop(0, 'rgba(9, 12, 11, 0)');
                 bottomShade.addColorStop(0.55, 'rgba(9, 12, 11, 0.24)');
@@ -964,30 +952,28 @@
                 ctx.save();
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = 4;
-                ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 1;
-                ctx.font = '800 30px Inter, sans-serif';
+                ctx.font = '800 32px Inter, sans-serif';
                 ctx.fillStyle = '#38bdf8';
                 ctx.textAlign = 'left';
                 ctx.textBaseline = 'bottom';
-                ctx.fillText('BetTanOs', 32, height - 24);
+                ctx.fillText('BetTanOs', 36, height - 24);
                 ctx.restore();
 
                 ctx.save();
                 ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
                 ctx.shadowBlur = 4;
-                ctx.shadowOffsetX = 0;
                 ctx.shadowOffsetY = 1;
                 ctx.textAlign = 'right';
                 ctx.textBaseline = 'bottom';
 
                 ctx.font = '700 26px Inter, sans-serif';
                 ctx.fillStyle = '#4ade80';
-                ctx.fillText('Create a group 25/2/2023', width - 32, height - 58);
+                ctx.fillText('Create a group 25/2/2023', width - 36, height - 58);
 
                 ctx.font = '600 22px Inter, sans-serif';
                 ctx.fillStyle = '#ffffff';
-                ctx.fillText(rightDateLine, width - 32, height - 24);
+                ctx.fillText(rightDateLine, width - 36, height - 24);
                 ctx.restore();
 
                 const dataUrl = canvas.toDataURL('image/png');
@@ -996,21 +982,16 @@
                 const previewImg = document.getElementById('share-preview-img');
                 const previewDate = document.getElementById('share-preview-date');
                 const ratioBtn = document.getElementById('share-ratio-btn');
+
                 if (previewImg) {
                     previewImg.src = dataUrl;
                     sharePreviewRatio = 'full';
                     previewImg.classList.remove('aspect-square');
                     previewImg.classList.add('aspect-video');
                 }
-                if (ratioBtn) {
-                    ratioBtn.textContent = 'Full';
-                }
-                if (previewDate) {
-                    previewDate.textContent = 'BetTanOs Team Photo Share';
-                }
-                if (previewCard) {
-                    previewCard.classList.remove('hidden');
-                }
+                if (ratioBtn) ratioBtn.textContent = 'Full';
+                if (previewDate) previewDate.textContent = 'BetTanOs Team Photo Share';
+                if (previewCard) previewCard.classList.remove('hidden');
 
                 const downloadLink = document.createElement('a');
                 downloadLink.href = dataUrl;
@@ -1028,9 +1009,7 @@
 
         function closeSharePreview() {
             const previewCard = document.getElementById('share-preview-card');
-            if (previewCard) {
-                previewCard.classList.add('hidden');
-            }
+            if (previewCard) previewCard.classList.add('hidden');
         }
 
         function triggerBannerUpload() {
@@ -1066,15 +1045,9 @@
                             miniPreviewEl.classList.add('opacity-40');
                         }
                     }
-                    if (svgEl) {
-                        svgEl.classList.add('hidden');
-                    }
-                    if (titleEl) {
-                        titleEl.textContent = 'BETTANOS TEAM';
-                    }
-                    if (subtitleEl) {
-                        subtitleEl.textContent = 'CREATE A GROUP 25/2/2023';
-                    }
+                    if (svgEl) svgEl.classList.add('hidden');
+                    if (titleEl) titleEl.textContent = 'BETTANOS TEAM';
+                    if (subtitleEl) subtitleEl.textContent = 'CREATE A GROUP 25/2/2023';
 
                     showToast('Đã cập nhật ảnh bìa');
                 };
@@ -1124,7 +1097,6 @@
             triggerAccountBlurSquare();
             multiTapCount += 1;
             clearTimeout(profileClickTimer);
-
             const capturedCount = multiTapCount;
 
             profileClickTimer = setTimeout(() => {
@@ -1178,7 +1150,6 @@
                 if (event) event.stopPropagation();
                 const popover = document.getElementById('platform-popover');
                 if (!popover) return;
-
                 popover.classList.toggle('hidden');
             } catch (err) {
                 console.error('Lỗi mở bảng nền tảng:', err);
@@ -1312,7 +1283,6 @@
 
         function toggleBannerSize() {
             try {
-                // Kiểm tra đường kẻ bên trái: nếu chưa tích đủ 1/4 (25%) thì chờ tích đủ mới phóng/thu
                 if (leftSegmentAccumulated < QUARTER_SEGMENT_THRESHOLD) {
                     pendingBannerToggle = true;
                     const remainPercent = Math.max(1, Math.ceil(QUARTER_SEGMENT_THRESHOLD - leftSegmentAccumulated));
@@ -1332,7 +1302,6 @@
                     return;
                 }
 
-                // Đã tích đủ >= 1/4 (25%): tiêu hao 1/4 và thực hiện phóng/thu ngay
                 leftSegmentAccumulated = Math.max(0, leftSegmentAccumulated - QUARTER_SEGMENT_THRESHOLD);
                 pendingBannerToggle = false;
                 executeBannerToggle();
@@ -1355,17 +1324,22 @@
                 const iconExpand = document.getElementById('banner-icon-expand');
 
                 if (isBannerExpanded) {
-                    if (miniGrid) miniGrid.classList.add('hidden');
-                    banner.classList.remove('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
+                    if (miniGrid) {
+                        miniGrid.classList.add('hidden');
+                        miniGrid.classList.remove('mini-grid-enter');
+                    }
+                    banner.classList.remove('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'banner-mini', 'rounded-lg', 'banner-jump-in', 'banner-jump-out');
                     banner.classList.add('w-full', 'aspect-video', 'rounded-xl');
+                    void banner.offsetWidth;
+                    banner.classList.add('banner-jump-out');
 
                     textBox.classList.remove('bottom-2', 'left-2.5', 'right-10');
                     textBox.classList.add('bottom-3', 'left-3.5', 'right-14');
 
-                    title.classList.remove('text-xs', 'leading-snug');
+                    title.classList.remove('text-xs', 'sm:text-sm', 'leading-snug');
                     title.classList.add('text-xl', 'sm:text-2xl', 'leading-tight');
 
-                    subtitle.classList.remove('text-[8px]', 'mt-0');
+                    subtitle.classList.remove('text-[8px]', 'sm:text-[9px]', 'mt-0');
                     subtitle.classList.add('text-[11px]', 'sm:text-xs', 'mt-0.5');
 
                     toggleBtn.classList.remove('bottom-2', 'right-2', 'w-7', 'h-7');
@@ -1375,18 +1349,25 @@
                     iconExpand.classList.add('hidden');
                     showToast('Chế Độ Phóng To');
                 } else {
-                    banner.classList.remove('w-full', 'aspect-video', 'rounded-xl');
-                    banner.classList.add('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
-                    if (miniGrid) miniGrid.classList.remove('hidden');
+                    banner.classList.remove('w-full', 'aspect-video', 'rounded-xl', 'banner-jump-out', 'banner-jump-in');
+                    banner.classList.add('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'banner-mini', 'rounded-lg');
+                    void banner.offsetWidth;
+                    banner.classList.add('banner-jump-in');
+
+                    if (miniGrid) {
+                        miniGrid.classList.remove('hidden', 'mini-grid-enter');
+                        void miniGrid.offsetWidth;
+                        miniGrid.classList.add('mini-grid-enter');
+                    }
 
                     textBox.classList.remove('bottom-3', 'left-3.5', 'right-14');
                     textBox.classList.add('bottom-2', 'left-2.5', 'right-10');
 
                     title.classList.remove('text-xl', 'sm:text-2xl', 'leading-tight');
-                    title.classList.add('text-xs', 'leading-snug');
+                    title.classList.add('text-xs', 'sm:text-sm', 'leading-snug');
 
                     subtitle.classList.remove('text-[11px]', 'sm:text-xs', 'mt-0.5');
-                    subtitle.classList.add('text-[8px]', 'mt-0');
+                    subtitle.classList.add('text-[8px]', 'sm:text-[9px]', 'mt-0');
 
                     toggleBtn.classList.remove('bottom-2.5', 'right-2.5', 'w-9', 'h-9');
                     toggleBtn.classList.add('bottom-2', 'right-2', 'w-7', 'h-7');
@@ -1410,7 +1391,6 @@
             }
         });
 
-        // Tích lũy quãng đường lấp lánh đi qua vùng kẻ bên trái (~0% -> 45% thanh kẻ)
         setInterval(() => {
             const sparkleEls = [
                 document.getElementById('sparkle-reverse'),
@@ -1433,7 +1413,6 @@
 
                 const rect = el.getBoundingClientRect();
                 const centerRatio = ((rect.left + rect.right) / 2 - wrapRect.left) / wrapRect.width;
-                // Vùng kẻ bên trái nằm khoảng 0% đến 48% chiều ngang đường kẻ
                 if (centerRatio >= -0.05 && centerRatio <= 0.48) {
                     anyInLeftZone = true;
                 }
@@ -1444,7 +1423,6 @@
             }
         }, 100);
 
-        // Điều phối nhịp lấp lánh ngẫu nhiên: chạy ngược -> 2 tia đi chéo -> 2 tia đi thẳng
         function triggerRandomSparkleSequence() {
             const rev = document.getElementById('sparkle-reverse');
             const d1 = document.getElementById('sparkle-diag-1');
@@ -1460,12 +1438,9 @@
             });
 
             const jitter = () => (Math.random() * 0.45).toFixed(2);
-            // Pha 1: đi ngược lại
             rev.style.animation = `dividerSparkleReverse 1.35s cubic-bezier(0.4, 0, 0.2, 1) ${jitter()}s 1 forwards`;
-            // Pha 2: 2 cái đi chéo
             d1.style.animation = `dividerSparkleDiagOne 1.45s ease-in-out ${(1.15 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
             d2.style.animation = `dividerSparkleDiagTwo 1.45s ease-in-out ${(1.35 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
-            // Pha 3: 2 cái đi thẳng
             s1.style.animation = `dividerSparkleForward 1.4s cubic-bezier(0.4, 0, 0.2, 1) ${(2.55 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
             s2.style.animation = `dividerSparkleForward 1.4s cubic-bezier(0.4, 0, 0.2, 1) ${(2.85 + Math.random() * 0.35).toFixed(2)}s 1 forwards`;
         }
