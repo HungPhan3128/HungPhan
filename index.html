@@ -310,11 +310,21 @@
             margin-right: 0;
             pointer-events: none;
         }
+
+        /* Tối ưu hiển thị full chiều ngang trên màn hình TV / màn hình ngang (16:9) */
+        @media (min-width: 1024px) {
+            .tv-shell {
+                max-width: 100% !important;
+                width: 100%;
+                padding-left: 1.5rem;
+                padding-right: 1.5rem;
+            }
+        }
     </style>
 </head>
 <body class="min-h-dvh w-full flex flex-col items-center justify-start px-3 py-3 sm:px-6 sm:py-6">
-    <!-- Khung chứa chính co giãn mượt theo kích thước khung hiển thị (mobile, dọc, ngang, tablet) -->
-    <div class="w-full max-w-[540px] md:max-w-[680px] flex flex-col">
+    <!-- Khung chứa chính co giãn mượt theo kích thước khung hiển thị và phủ full chiều ngang trên màn hình lớn 16:9 -->
+    <div class="tv-shell w-full max-w-[540px] md:max-w-[760px] flex flex-col">
 
         <!-- THANH ĐIỀU HƯỚNG SẮC XANH LÁ (GÓC VUÔNG BO NHẸ) -->
         <header class="w-full flex items-center justify-between gap-1.5 py-0.5 relative">
@@ -536,7 +546,7 @@
 
             <!-- Hàng chứa ảnh bìa thu nhỏ/phóng to và cụm 4 ô vuông bên phải -->
             <div class="w-full flex items-start justify-between gap-3 sm:gap-4">
-                <section id="banner-card" class="banner-smooth relative w-full h-[185px] sm:h-[225px] rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
+                <section id="banner-card" class="banner-smooth relative w-full aspect-video rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
                     <svg id="banner-default-svg" class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
                         <defs>
                             <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -592,7 +602,7 @@
                        class="hidden"/>
 
                 <!-- CỤM 4 Ô VUÔNG KHI THU NHỎ ẢNH BÌA -->
-                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2">
+                <div id="mini-actions-grid" class="hidden flex-1 aspect-video grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2">
                     <button onclick="triggerBannerUpload()"
                             aria-label="Tải ảnh bìa Bettanos Team"
                             title="Tải ảnh bìa (CREATE A GROUP 25/2/2023)"
@@ -666,7 +676,7 @@
                 </div>
 
                 <div id="share-preview-frame" class="w-full rounded-lg overflow-hidden bg-[#090c0b] border border-[#4ade80]/30 relative transition-all duration-300">
-                    <img id="share-preview-img" src="" alt="Ảnh bìa vừa chụp" class="w-full h-auto max-h-[62vh] object-contain block mx-auto"/>
+                    <img id="share-preview-img" src="" alt="Ảnh bìa vừa chụp" class="w-full aspect-video object-cover block mx-auto"/>
                 </div>
             </div>
 
@@ -781,16 +791,16 @@
 
             if (sharePreviewRatio === 'full') {
                 sharePreviewRatio = '1:1';
-                previewImg.classList.remove('h-auto', 'max-h-[62vh]', 'object-contain');
-                previewImg.classList.add('aspect-square', 'object-cover');
+                previewImg.classList.remove('aspect-video');
+                previewImg.classList.add('aspect-square');
                 ratioBtn.textContent = '1:1';
                 showToast('Khung xem trước: tỷ lệ 1:1');
             } else {
                 sharePreviewRatio = 'full';
-                previewImg.classList.remove('aspect-square', 'object-cover');
-                previewImg.classList.add('h-auto', 'max-h-[62vh]', 'object-contain');
+                previewImg.classList.remove('aspect-square');
+                previewImg.classList.add('aspect-video');
                 ratioBtn.textContent = 'Full';
-                showToast('Khung xem trước: Full ảnh');
+                showToast('Khung xem trước: Full 16:9');
             }
         }
 
@@ -963,8 +973,8 @@
                 if (previewImg) {
                     previewImg.src = dataUrl;
                     sharePreviewRatio = 'full';
-                    previewImg.classList.remove('aspect-square', 'object-cover');
-                    previewImg.classList.add('h-auto', 'max-h-[62vh]', 'object-contain');
+                    previewImg.classList.remove('aspect-square');
+                    previewImg.classList.add('aspect-video');
                 }
                 if (ratioBtn) {
                     ratioBtn.textContent = 'Full';
@@ -1321,7 +1331,7 @@
                 if (isBannerExpanded) {
                     if (miniGrid) miniGrid.classList.add('hidden');
                     banner.classList.remove('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
-                    banner.classList.add('w-full', 'h-[185px]', 'sm:h-[225px]', 'rounded-xl');
+                    banner.classList.add('w-full', 'aspect-video', 'rounded-xl');
 
                     textBox.classList.remove('bottom-2', 'left-2.5', 'right-10');
                     textBox.classList.add('bottom-3', 'left-3.5', 'right-14');
@@ -1339,7 +1349,7 @@
                     iconExpand.classList.add('hidden');
                     showToast('Chế Độ Phóng To');
                 } else {
-                    banner.classList.remove('w-full', 'h-[185px]', 'sm:h-[225px]', 'rounded-xl');
+                    banner.classList.remove('w-full', 'aspect-video', 'rounded-xl');
                     banner.classList.add('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'rounded-lg');
                     if (miniGrid) miniGrid.classList.remove('hidden');
 
