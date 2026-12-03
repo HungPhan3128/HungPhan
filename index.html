@@ -313,11 +313,36 @@
 
         /* Tối ưu hiển thị full chiều ngang trên màn hình TV / màn hình ngang (16:9) */
         @media (min-width: 1024px) {
+            body {
+                display: block;
+                min-height: 100vh;
+            }
+
             .tv-shell {
                 max-width: 100% !important;
-                width: 100%;
+                width: 100% !important;
+                min-height: 100dvh;
                 padding-left: 1.5rem;
                 padding-right: 1.5rem;
+            }
+
+            #banner-card {
+                width: 100% !important;
+                max-height: 68vh;
+            }
+
+            /* Giữ màu icon xanh ngọc/xanh lá rõ nét trên màn hình TV, tránh bị sáng trắng lóa */
+            header .action-btn {
+                color: #4ade80;
+            }
+
+            header .action-btn:hover {
+                background-color: rgba(74, 222, 128, 0.18);
+                color: #86efac;
+            }
+
+            #more-dots-btn {
+                color: #6ee7b7;
             }
         }
     </style>
