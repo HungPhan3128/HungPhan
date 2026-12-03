@@ -318,13 +318,16 @@
         }
 
         /* ============================
-           3. TIVI / MÀN HÌNH RỘNG (>= 1280px hoặc ngang 16:9)
+           3. TIVI / MÀN HÌNH RỘNG (>= 1024px hoặc ngang 16:9)
            ============================ */
-        @media (min-width: 1280px) {
+        @media (min-width: 1024px) {
             body {
-                display: block;
-                min-height: 100vh;
-                padding: 1rem 2rem 2rem;
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: flex-start !important;
+                min-height: 100vh !important;
+                padding: 1rem 2rem 2rem !important;
             }
 
             .device-shell {
@@ -334,8 +337,9 @@
 
             #banner-card {
                 width: 100% !important;
+                height: auto !important;
                 aspect-ratio: 16 / 9 !important;
-                max-height: 58vh !important;
+                max-height: 52vh !important;
             }
 
             #banner-card.banner-mini {
@@ -346,17 +350,21 @@
             }
 
             /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng lóa */
-            header .action-btn {
-                color: #4ade80;
+            header .action-btn,
+            header .action-btn svg {
+                color: #4ade80 !important;
+                stroke: currentColor !important;
             }
 
             header .action-btn:hover {
-                background-color: rgba(74, 222, 128, 0.18);
-                color: #86efac;
+                background-color: rgba(74, 222, 128, 0.18) !important;
+                color: #86efac !important;
             }
 
-            #more-dots-btn {
-                color: #6ee7b7;
+            #more-dots-btn,
+            #more-dots-btn svg {
+                color: #6ee7b7 !important;
+                fill: currentColor !important;
             }
         }
     </style>
