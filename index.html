@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HungPhanVN - MineCraftSV</title>
+    <title>Bettanos Team - Điện Thoại, PC & Tivi</title>
     <!-- Tải Tailwind CSS để xây dựng bố cục responsive -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Inter hỗ trợ tiếng Việt rõ nét -->
@@ -299,30 +299,41 @@
         }
 
         /* ============================
-           2. PC / LAPTOP / NGANG (768px - 1279px)
+           2. CHẾ ĐỘ MÁY TÍNH / PC (768px - 1279px)
+           Thu nhỏ tỷ lệ thanh thoát giống YouTube Desktop trên điện thoại
            ============================ */
         @media (min-width: 768px) and (max-width: 1279px) {
+            html {
+                font-size: 11px;
+            }
+
             body {
-                padding: 0.75rem 1rem 1.25rem;
+                padding: 0.5rem 1rem 1rem;
             }
 
             .device-shell {
-                max-width: 640px;
+                width: 100%;
+                max-width: 1180px;
             }
 
             #banner-card {
-                max-height: 290px;
+                width: 340px !important;
+                max-width: 100%;
+                height: auto !important;
+                aspect-ratio: 16 / 9 !important;
+                max-height: none !important;
             }
 
             #banner-card.banner-mini {
-                width: 168px !important;
-                height: 168px !important;
-                max-height: 168px !important;
+                width: 132px !important;
+                height: 132px !important;
+                max-height: 132px !important;
                 aspect-ratio: 1 / 1 !important;
             }
 
             #mini-actions-grid {
-                height: 168px !important;
+                max-width: 280px;
+                height: 132px !important;
             }
         }
 
