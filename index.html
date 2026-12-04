@@ -339,49 +339,45 @@
 
         /* ============================
            3. TIVI / MÀN HÌNH LỚN (>= 1280px)
+           Tương thích trình duyệt Tivi cũ không hỗ trợ aspect-ratio
            ============================ */
         @media (min-width: 1280px) {
             body {
-                display: flex !important;
-                align-items: center !important;
-                justify-content: center !important;
+                display: block !important;
                 min-height: 100vh !important;
-                padding: 1rem 1.5rem !important;
+                padding: 1.5rem 2rem !important;
                 background-color: #090c0b !important;
             }
 
             .device-shell {
-                width: min(860px, calc((100vh - 2rem) * 16 / 9)) !important;
-                max-width: 860px !important;
-                aspect-ratio: 16 / 9 !important;
+                width: 920px !important;
+                max-width: 94vw !important;
+                height: auto !important;
+                min-height: 518px !important;
                 margin: 0 auto !important;
-                padding: 0.85rem 1.1rem !important;
+                padding: 1rem 1.25rem !important;
                 border-radius: 1rem !important;
-                border: 1px solid rgba(74, 222, 128, 0.22) !important;
+                border: 1px solid rgba(74, 222, 128, 0.28) !important;
                 background-color: #0b0f0e !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: flex-start !important;
-                overflow-y: auto !important;
+                display: block !important;
+                overflow: visible !important;
             }
 
             #banner-card {
                 width: 100% !important;
-                height: auto !important;
-                aspect-ratio: 16 / 9 !important;
-                max-height: 360px !important;
-                margin-top: 0 !important;
+                height: 440px !important;
+                max-height: none !important;
+                margin-top: 0.25rem !important;
             }
 
             #banner-card.banner-mini {
-                width: 185px !important;
-                height: 185px !important;
-                aspect-ratio: 1 / 1 !important;
-                max-height: 185px !important;
+                width: 210px !important;
+                height: 210px !important;
+                max-height: 210px !important;
             }
 
             #mini-actions-grid {
-                height: 185px !important;
+                height: 210px !important;
             }
 
             /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng bệt */
