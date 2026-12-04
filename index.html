@@ -113,74 +113,18 @@
             transform: scale(0.94);
         }
 
-        /* Vòng tròn nét gạch xoay quanh tài khoản */
-        @keyframes spinDashedRing {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        /* Vòng tròn bên trong: nhanh 5s rồi chậm 2s (chu kỳ 7s) */
-        @keyframes spinInnerFreeCycle {
-            0% { transform: rotate(0deg); }
-            71.428% { transform: rotate(1080deg); }
-            100% { transform: rotate(1200deg); }
-        }
-
-        @keyframes spinInnerFastMode {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes spinInnerSlowMode {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-
-        @keyframes spinInnerMatchDashedOffset {
-            0% { transform: rotate(45deg); }
-            100% { transform: rotate(405deg); }
-        }
-
-        @keyframes spinInner5sFast5sSlow {
-            0% { transform: rotate(0deg); }
-            50% { transform: rotate(1080deg); }
-            100% { transform: rotate(1260deg); }
-        }
-
-        .dashed-spin-ring {
-            animation: spinDashedRing 6s linear infinite;
-            transform-origin: center;
-        }
-
+        /* Trạng thái hiển thị vòng tròn bên trong */
         .inner-free-ring {
-            animation: spinInnerFreeCycle 7s linear infinite;
-            transform-origin: 18px 18px;
-        }
-
-        .inner-free-ring.mode-fast {
-            animation: spinInnerFastMode 1.2s linear infinite;
-        }
-
-        .inner-free-ring.mode-slow {
-            animation: spinInnerSlowMode 11s linear infinite;
-        }
-
-        .inner-free-ring.mode-match-dashed {
-            animation: spinInnerMatchDashedOffset 6s linear infinite;
-        }
-
-        .inner-free-ring.mode-5s-fast-5s-slow {
-            animation: spinInner5sFast5sSlow 10s linear infinite;
+            opacity: 0.72;
+            transition: opacity 0.2s ease;
         }
 
         .inner-free-ring.mode-normal {
-            animation: spinInnerFreeCycle 7s linear infinite;
-            opacity: 0.65;
+            opacity: 0.72;
         }
 
         .inner-free-ring.mode-hidden {
             opacity: 0 !important;
-            animation: none !important;
         }
 
         .account-blur-square {
@@ -339,25 +283,25 @@
 
         /* ============================
            3. TIVI / MÀN HÌNH LỚN (>= 1280px)
-           Tương thích trình duyệt Tivi cũ không hỗ trợ aspect-ratio
+           Trải FULL toàn màn hình Tivi & tương thích trình duyệt Tivi cũ
            ============================ */
         @media (min-width: 1280px) {
             body {
                 display: block !important;
                 min-height: 100vh !important;
-                padding: 1.5rem 2rem !important;
+                width: 100% !important;
+                padding: 0.75rem 1.25rem !important;
                 background-color: #090c0b !important;
             }
 
             .device-shell {
-                width: 920px !important;
-                max-width: 94vw !important;
-                height: auto !important;
-                min-height: 518px !important;
-                margin: 0 auto !important;
-                padding: 1rem 1.25rem !important;
-                border-radius: 1rem !important;
-                border: 1px solid rgba(74, 222, 128, 0.28) !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                min-height: calc(100vh - 1.5rem) !important;
+                margin: 0 !important;
+                padding: 0.75rem 1rem !important;
+                border-radius: 0.75rem !important;
+                border: 1px solid rgba(74, 222, 128, 0.25) !important;
                 background-color: #0b0f0e !important;
                 display: block !important;
                 overflow: visible !important;
@@ -365,19 +309,21 @@
 
             #banner-card {
                 width: 100% !important;
-                height: 440px !important;
+                height: calc(100vh - 118px) !important;
+                min-height: 420px !important;
                 max-height: none !important;
                 margin-top: 0.25rem !important;
             }
 
             #banner-card.banner-mini {
-                width: 210px !important;
-                height: 210px !important;
-                max-height: 210px !important;
+                width: 220px !important;
+                height: 220px !important;
+                min-height: 220px !important;
+                max-height: 220px !important;
             }
 
             #mini-actions-grid {
-                height: 210px !important;
+                height: 220px !important;
             }
 
             /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng bệt */
@@ -506,21 +452,23 @@
                          class="absolute inset-0 w-full h-full text-[#4ade80] pointer-events-none z-20"
                          viewBox="0 0 36 36"
                          fill="none">
-                        <circle class="dashed-spin-ring"
-                                cx="18" cy="18" r="15.5"
-                                stroke="currentColor"
-                                stroke-width="1.6"
-                                stroke-dasharray="4 3.5"
-                                stroke-linecap="round"
-                                opacity="0.85"/>
-                        <circle id="inner-free-circle"
-                                class="inner-free-ring"
-                                cx="18" cy="18" r="12.6"
-                                stroke="currentColor"
-                                stroke-width="1.15"
-                                stroke-dasharray="14 6"
-                                stroke-linecap="round"
-                                opacity="0.65"/>
+                        <g id="dashed-spin-group">
+                            <circle cx="18" cy="18" r="15.5"
+                                    stroke="currentColor"
+                                    stroke-width="1.6"
+                                    stroke-dasharray="4 3.5"
+                                    stroke-linecap="round"
+                                    opacity="0.9"/>
+                        </g>
+                        <g id="inner-free-group">
+                            <circle id="inner-free-circle"
+                                    class="inner-free-ring"
+                                    cx="18" cy="18" r="12.6"
+                                    stroke="currentColor"
+                                    stroke-width="1.15"
+                                    stroke-dasharray="14 6"
+                                    stroke-linecap="round"/>
+                        </g>
                     </svg>
 
                     <button id="profile-btn"
@@ -705,7 +653,7 @@
                        class="hidden"/>
 
                 <!-- CỤM 4 Ô VUÔNG KHI THU NHỎ ẢNH BÌA -->
-                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] md:h-[168px] xl:h-[185px] grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3">
+                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] md:h-[168px] xl:h-[220px] grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3">
                     <button onclick="triggerBannerUpload()"
                             aria-label="Tải ảnh bìa Bettanos Team"
                             title="Tải ảnh bìa"
@@ -807,6 +755,49 @@
         const QUARTER_SEGMENT_THRESHOLD = 25;
         let pendingBannerToggle = false;
         let bannerToggleWatcherTimer = null;
+
+        /* Vòng lặp xoay liên tục bằng JS tương thích mọi trình duyệt Tivi (không bị đứng khi rời chuột) */
+        (function startContinuousAccountRings() {
+            const dashedGroup = document.getElementById('dashed-spin-group');
+            const innerGroup = document.getElementById('inner-free-group');
+            let lastTime = performance.now();
+            let outerAngle = 0;
+            let innerAngle = 0;
+            let cycleElapsed = 0;
+
+            function tick(now) {
+                const dt = Math.min(0.1, (now - lastTime) / 1000);
+                lastTime = now;
+
+                outerAngle = (outerAngle + 60 * dt) % 360;
+                if (dashedGroup) {
+                    dashedGroup.setAttribute('transform', `rotate(${outerAngle.toFixed(2)} 18 18)`);
+                }
+
+                if (currentInnerMode !== 'hidden' && innerGroup) {
+                    if (currentInnerMode === 'fast') {
+                        innerAngle = (innerAngle + 300 * dt) % 360;
+                    } else if (currentInnerMode === 'slow') {
+                        innerAngle = (innerAngle + 32 * dt) % 360;
+                    } else if (currentInnerMode === '4x-dashed') {
+                        innerAngle = (outerAngle + 45) % 360;
+                    } else if (currentInnerMode === '3x-5s') {
+                        cycleElapsed = (cycleElapsed + dt) % 10;
+                        const speed = cycleElapsed < 5 ? 216 : 36;
+                        innerAngle = (innerAngle + speed * dt) % 360;
+                    } else {
+                        cycleElapsed = (cycleElapsed + dt) % 7;
+                        const speed = cycleElapsed < 5 ? 216 : 60;
+                        innerAngle = (innerAngle + speed * dt) % 360;
+                    }
+                    innerGroup.setAttribute('transform', `rotate(${innerAngle.toFixed(2)} 18 18)`);
+                }
+
+                requestAnimationFrame(tick);
+            }
+
+            requestAnimationFrame(tick);
+        })();
 
         const voteOptions = [
             { id: 'banner-main', name: 'Ảnh bìa BetTanOs Team', sub: 'Create a group 25/2/2023', votes: 12, voted: false },
@@ -1133,29 +1124,18 @@
             if (!innerCircle) return;
 
             currentInnerMode = mode;
-            innerCircle.classList.remove(
-                'mode-normal',
-                'mode-fast',
-                'mode-slow',
-                'mode-match-dashed',
-                'mode-5s-fast-5s-slow',
-                'mode-hidden'
-            );
+            innerCircle.classList.remove('mode-normal', 'mode-hidden');
 
             if (mode === 'normal') {
                 innerCircle.classList.add('mode-normal');
                 showToast('Vòng trong: Mặc định');
             } else if (mode === 'fast') {
-                innerCircle.classList.add('mode-fast');
                 showToast('Vòng trong: Xoay nhanh');
             } else if (mode === 'slow') {
-                innerCircle.classList.add('mode-slow');
                 showToast('Vòng trong: Xoay chậm');
             } else if (mode === '3x-5s') {
-                innerCircle.classList.add('mode-5s-fast-5s-slow');
                 showToast('Vòng trong: Nhanh 5s / Chậm 5s');
             } else if (mode === '4x-dashed') {
-                innerCircle.classList.add('mode-match-dashed');
                 showToast('Vòng trong: Theo nét gạch');
             } else if (mode === 'hidden') {
                 innerCircle.classList.add('mode-hidden');
