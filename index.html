@@ -294,77 +294,101 @@
            ============================ */
         .device-shell {
             width: 100%;
-            max-width: 540px;
+            max-width: 480px;
             margin: 0 auto;
         }
 
         /* ============================
-           2. PC / LAPTOP (768px - 1279px)
+           2. PC / LAPTOP / NGANG (768px - 1279px)
            ============================ */
-        @media (min-width: 768px) {
+        @media (min-width: 768px) and (max-width: 1279px) {
             body {
-                padding: 1.25rem 1.5rem 2rem;
+                padding: 0.75rem 1rem 1.25rem;
             }
 
             .device-shell {
-                max-width: 960px;
+                max-width: 640px;
+            }
+
+            #banner-card {
+                max-height: 290px;
             }
 
             #banner-card.banner-mini {
-                width: 200px !important;
-                height: 200px !important;
+                width: 168px !important;
+                height: 168px !important;
+                max-height: 168px !important;
                 aspect-ratio: 1 / 1 !important;
+            }
+
+            #mini-actions-grid {
+                height: 168px !important;
             }
         }
 
         /* ============================
-           3. TIVI / MÀN HÌNH RỘNG (>= 1024px hoặc ngang 16:9)
+           3. TIVI / MÀN HÌNH LỚN (>= 1280px)
            ============================ */
-        @media (min-width: 1024px) {
+        @media (min-width: 1280px) {
             body {
                 display: flex !important;
-                flex-direction: column !important;
                 align-items: center !important;
-                justify-content: flex-start !important;
+                justify-content: center !important;
                 min-height: 100vh !important;
-                padding: 1rem 2rem 2rem !important;
+                padding: 1rem 1.5rem !important;
+                background-color: #090c0b !important;
             }
 
             .device-shell {
-                max-width: 100% !important;
-                width: 100% !important;
+                width: min(860px, calc((100vh - 2rem) * 16 / 9)) !important;
+                max-width: 860px !important;
+                aspect-ratio: 16 / 9 !important;
+                margin: 0 auto !important;
+                padding: 0.85rem 1.1rem !important;
+                border-radius: 1rem !important;
+                border: 1px solid rgba(74, 222, 128, 0.22) !important;
+                background-color: #0b0f0e !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: flex-start !important;
+                overflow-y: auto !important;
             }
 
             #banner-card {
                 width: 100% !important;
                 height: auto !important;
                 aspect-ratio: 16 / 9 !important;
-                max-height: 52vh !important;
+                max-height: 360px !important;
+                margin-top: 0 !important;
             }
 
             #banner-card.banner-mini {
-                width: 220px !important;
-                height: 220px !important;
+                width: 185px !important;
+                height: 185px !important;
                 aspect-ratio: 1 / 1 !important;
-                max-height: 220px !important;
+                max-height: 185px !important;
             }
 
-            /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng lóa */
-            header .action-btn,
-            header .action-btn svg {
+            #mini-actions-grid {
+                height: 185px !important;
+            }
+
+            /* Giữ màu icon rõ nét trên Tivi, tránh bị sáng trắng bệt */
+            #left-pill .action-btn,
+            #left-pill .action-btn svg,
+            #right-pill .action-btn,
+            #right-pill .action-btn svg {
                 color: #4ade80 !important;
                 stroke: currentColor !important;
-            }
-
-            header .action-btn:hover {
-                background-color: rgba(74, 222, 128, 0.18) !important;
-                color: #86efac !important;
+                filter: none !important;
             }
 
             #more-dots-btn,
             #more-dots-btn svg {
-                color: #6ee7b7 !important;
+                color: #4ade80 !important;
                 fill: currentColor !important;
+                stroke: none !important;
+                filter: none !important;
             }
         }
     </style>
@@ -495,12 +519,14 @@
                     <button id="profile-btn"
                             onclick="handleProfileClick(event)"
                             ondblclick="handleProfileDoubleClick(event)"
-                            onpointerdown="triggerAccountBlurSquare()"
-                            onmousedown="triggerAccountBlurSquare()"
-                            ontouchstart="triggerAccountBlurSquare()"
+                            onpointerdown="handleProfilePressStart(event)"
+                            onpointerup="handleProfilePressEnd()"
+                            onpointerleave="cancelProfileHold()"
+                            onpointercancel="cancelProfileHold()"
+                            oncontextmenu="return false;"
                             aria-label="Tài khoản"
-                            title="Tài khoản (1x mặc định, 2x nhanh/chậm, 3x 5s/5s, 4x theo nét gạch, 5x ẩn)"
-                            class="action-btn relative z-30 w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center text-[#4ade80] bg-[#15191d] hover:bg-[#4ade80]/20">
+                            title="Bấm mở khung tài khoản • Nhấn giữ để bật/tắt chế độ bấm 1-2-3-4-5 lần"
+                            class="action-btn relative z-30 w-6 h-6 md:w-7 md:h-7 rounded-full flex items-center justify-center text-[#4ade80] bg-[#15191d] hover:bg-[#4ade80]/20 select-none">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
                         </svg>
@@ -508,13 +534,51 @@
                 </div>
 
                 <button id="more-dots-btn" onclick="showToast('Tùy chọn khác')" aria-label="Thêm"
-                        class="action-btn w-7 h-8 md:w-8 md:h-9 rounded-lg flex items-center justify-center text-slate-300 hover:bg-[#4ade80]/15 shrink-0">
+                        class="action-btn w-7 h-8 md:w-8 md:h-9 rounded-lg flex items-center justify-center text-[#4ade80] hover:bg-[#4ade80]/15 shrink-0">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
                         <circle cx="12" cy="5" r="1.75"/>
                         <circle cx="12" cy="12" r="1.75"/>
                         <circle cx="12" cy="19" r="1.75"/>
                     </svg>
                 </button>
+            </div>
+
+            <!-- KHUNG TÀI KHOẢN KHI NGƯỜI DÙNG BẤM VÀO ICON TÀI KHOẢN -->
+            <div id="account-popover" class="hidden absolute top-12 right-0 w-72 sm:w-80 green-panel rounded-xl p-3 z-40">
+                <div class="flex items-center justify-between pb-2 border-b border-[#4ade80]/20">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <div class="w-8 h-8 rounded-full bg-[#4ade80]/15 border border-[#4ade80]/40 text-[#4ade80] flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold text-[#38bdf8] truncate">BETTANOS TEAM</div>
+                            <div class="text-[10px] font-semibold text-[#4ade80] truncate">Create a group 25/2/2023</div>
+                        </div>
+                    </div>
+                    <button onclick="closeAccountMenu()" class="text-[11px] text-slate-400 hover:text-[#4ade80] px-1.5 py-0.5 rounded-md hover:bg-[#4ade80]/10 shrink-0">
+                        Đóng
+                    </button>
+                </div>
+
+                <div class="mt-2.5 flex flex-col gap-2">
+                    <div class="p-2 rounded-lg bg-[#0d1110] border border-white/10 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="text-[11px] font-semibold text-slate-100">Chế độ bấm 1 - 2 - 3 - 4 - 5 lần</div>
+                            <div id="multi-tap-status-text" class="text-[10px] text-slate-400 truncate">Đang tắt • Nhấn giữ nút Tài khoản để bật</div>
+                        </div>
+                        <button id="toggle-multitap-btn"
+                                onclick="toggleMultiTapMode()"
+                                class="action-btn text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#4ade80]/15 text-[#4ade80] hover:bg-[#4ade80]/25 shrink-0">
+                            Bật
+                        </button>
+                    </div>
+
+                    <div class="text-[10px] text-slate-400 leading-relaxed px-1">
+                        Mẹo: Bạn có thể <span class="text-[#4ade80] font-semibold">nhấn giữ</span> trực tiếp vào icon Tài khoản để bật hoặc tắt nhanh chế độ bấm 1-5 lần.
+                    </div>
+                </div>
             </div>
 
             <!-- BẢNG 4 NỀN TẢNG KHI BẤM BÁNH QUY -->
@@ -580,32 +644,30 @@
         <!-- NỘI DUNG CHÍNH -->
         <main class="w-full flex flex-col items-start">
             <div class="w-full flex items-start justify-between gap-3 sm:gap-4">
-                <section id="banner-card" class="banner-smooth relative w-full aspect-video rounded-xl bg-[#15191d] border border-[#4ade80]/40 overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
-                    <svg id="banner-default-svg" class="absolute inset-0 w-full h-full object-cover pointer-events-none" viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-                        <defs>
-                            <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                <stop offset="0%" stop-color="#3b2667"/>
-                                <stop offset="50%" stop-color="#6a2c70"/>
-                                <stop offset="100%" stop-color="#1b4d4e"/>
-                            </linearGradient>
-                            <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
-                                <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.72"/>
-                                <stop offset="55%" stop-color="#ec4899" stop-opacity="0.55"/>
-                                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.6"/>
-                            </linearGradient>
-                            <linearGradient id="wave2" x1="0%" y1="0%" x2="0%" y2="100%">
-                                <stop offset="0%" stop-color="#0f766e" stop-opacity="0.9"/>
-                                <stop offset="100%" stop-color="#090c0b" stop-opacity="0.98"/>
-                            </linearGradient>
-                        </defs>
-                        <rect width="800" height="450" fill="url(#bgGrad)"/>
-                        <path d="M0,180 C200,90 420,270 800,140 L800,450 L0,450 Z" fill="url(#wave1)"/>
-                        <path d="M0,250 C260,190 520,350 800,240 L800,450 L0,450 Z" fill="url(#wave2)"/>
-                    </svg>
+                <section id="banner-card" class="banner-smooth relative w-full aspect-video rounded-xl bg-[#0e1f14] border-2 border-[#22c55e] overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.5)] shrink-0">
+                    <!-- Giao diện mặc định: Khung Thêm Ảnh Bìa vòng tròn viền xanh lá (bấm trực tiếp để tải ảnh) -->
+                    <div id="banner-default-svg"
+                         onclick="triggerBannerUpload()"
+                         role="button"
+                         tabindex="0"
+                         aria-label="Thêm Ảnh Bìa"
+                         onkeydown="if(event.key==='Enter'||event.key===' ') triggerBannerUpload()"
+                         class="absolute inset-0 w-full h-full flex flex-col items-center justify-center bg-[radial-gradient(circle_at_50%_40%,rgba(74,222,128,0.22),rgba(13,26,18,0.96)_72%)] cursor-pointer group select-none">
+                        <div id="banner-upload-circle" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-2 border-[#22c55e] bg-[#4ade80]/10 group-hover:bg-[#4ade80]/20 group-active:scale-95 transition-all duration-200 flex flex-col items-center justify-center gap-1 shadow-[0_0_24px_rgba(34,197,94,0.2)] mb-4 sm:mb-5">
+                            <svg class="w-8 h-8 sm:w-9 sm:h-9 text-[#4ade80]" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24">
+                                <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+                                <path d="M12 13v6"/>
+                                <path d="m9.5 15.5 2.5-2.5 2.5 2.5"/>
+                            </svg>
+                            <span id="banner-upload-circle-label" class="text-[11px] sm:text-xs font-bold text-slate-100 tracking-tight">
+                                Thêm Ảnh Bìa
+                            </span>
+                        </div>
+                    </div>
 
                     <img id="banner-custom-img" src="" alt="Ảnh bìa Bettanos Team" class="hidden absolute inset-0 w-full h-full object-cover pointer-events-none"/>
 
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#090c0b]/90 via-[#090c0b]/25 to-transparent pointer-events-none"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#090c0b]/90 via-[#090c0b]/20 to-transparent pointer-events-none"></div>
 
                     <div id="banner-text-box" class="absolute bottom-3 left-3.5 right-14 z-10 pointer-events-none transition-all duration-300">
                         <h1 id="banner-title" class="text-xl sm:text-2xl font-extrabold tracking-tight text-[#38bdf8] leading-tight drop-shadow transition-all duration-300">
@@ -636,7 +698,7 @@
                        class="hidden"/>
 
                 <!-- CỤM 4 Ô VUÔNG KHI THU NHỎ ẢNH BÌA -->
-                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] md:h-[200px] xl:h-[220px] grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3">
+                <div id="mini-actions-grid" class="hidden flex-1 h-[140px] sm:h-[168px] md:h-[168px] xl:h-[185px] grid grid-cols-2 grid-rows-2 gap-2.5 sm:gap-3">
                     <button onclick="triggerBannerUpload()"
                             aria-label="Tải ảnh bìa Bettanos Team"
                             title="Tải ảnh bìa"
@@ -668,7 +730,7 @@
                         </svg>
                     </button>
 
-                    <button onclick="showToast('Tài khoản: Bettanos Team • Create a group 25/2/2023')"
+                    <button onclick="toggleAccountMenu()"
                             aria-label="Xem người dùng"
                             title="Người dùng"
                             class="action-btn green-panel relative overflow-hidden rounded-lg flex items-center justify-center text-[#4ade80] hover:border-[#4ade80] hover:bg-[#4ade80]/15 p-1">
@@ -699,16 +761,16 @@
                 <div class="flex items-center justify-between gap-2 px-1">
                     <span id="share-preview-date" class="text-xs font-bold text-[#4ade80] truncate">BetTanOs Team Photo Share</span>
                     <div class="flex items-center gap-1.5 shrink-0">
-                        <button id="share-ratio-btn" onclick="toggleSharePreviewRatio()" class="text-[11px] font-semibold text-[#38bdf8] hover:text-white bg-[#090c0b]/70 border border-[#38bdf8]/30 px-2 py-0.5 rounded-md">
-                            Full
-                        </button>
+                        <span class="text-[11px] font-semibold text-[#38bdf8] bg-[#090c0b]/70 border border-[#38bdf8]/30 px-2 py-0.5 rounded-md">
+                            16:9
+                        </span>
                         <button onclick="closeSharePreview()" class="text-[11px] font-medium text-slate-300 hover:text-[#4ade80] bg-[#090c0b]/70 border border-[#4ade80]/25 px-2 py-0.5 rounded-md">
                             Đóng
                         </button>
                     </div>
                 </div>
-                <div id="share-preview-frame" class="w-full rounded-lg overflow-hidden bg-[#090c0b] border border-[#4ade80]/30 relative transition-all duration-300">
-                    <img id="share-preview-img" src="" alt="Ảnh bìa vừa chụp" class="w-full aspect-video object-cover block mx-auto"/>
+                <div id="share-preview-frame" class="w-full aspect-video rounded-lg overflow-hidden bg-[#090c0b] border border-[#4ade80]/30 relative transition-all duration-300 flex items-center justify-center">
+                    <img id="share-preview-img" src="" alt="Ảnh bìa vừa chụp 16:9" class="w-full h-full object-cover block"/>
                 </div>
             </div>
         </main>
@@ -726,6 +788,9 @@
         let isBannerExpanded = true;
         let toastTimer = null;
         let profileClickTimer = null;
+        let profileHoldTimer = null;
+        let isMultiTapModeEnabled = false;
+        let didHoldTrigger = false;
         let accountBlurTimer = null;
         let lastDoubleTapSpeed = 'slow';
         let currentInnerMode = 'normal';
@@ -741,8 +806,6 @@
             { id: 'banner-classic', name: 'Phong cách cổ điển', sub: 'Tông tím xanh nguyên bản', votes: 8, voted: false },
             { id: 'banner-member', name: 'Khoảnh khắc thành viên', sub: 'Ảnh kỷ niệm nhóm', votes: 5, voted: false }
         ];
-
-        let sharePreviewRatio = 'full';
 
         function toggleVoteList() {
             const card = document.getElementById('vote-list-card');
@@ -808,26 +871,6 @@
             renderVoteList();
         }
 
-        function toggleSharePreviewRatio() {
-            const previewImg = document.getElementById('share-preview-img');
-            const ratioBtn = document.getElementById('share-ratio-btn');
-            if (!previewImg || !ratioBtn) return;
-
-            if (sharePreviewRatio === 'full') {
-                sharePreviewRatio = '1:1';
-                previewImg.classList.remove('aspect-video');
-                previewImg.classList.add('aspect-square');
-                ratioBtn.textContent = '1:1';
-                showToast('Khung xem trước: tỷ lệ 1:1');
-            } else {
-                sharePreviewRatio = 'full';
-                previewImg.classList.remove('aspect-square');
-                previewImg.classList.add('aspect-video');
-                ratioBtn.textContent = 'Full';
-                showToast('Khung xem trước: Full 16:9');
-            }
-        }
-
         function triggerAccountBlurSquare() {
             const blurSquare = document.getElementById('account-blur-square');
             if (!blurSquare) return;
@@ -875,44 +918,53 @@
         }
 
         function drawDefaultBannerArtwork(ctx, width, height) {
-            const bgGrad = ctx.createLinearGradient(0, 0, width, height);
-            bgGrad.addColorStop(0, '#3b2667');
-            bgGrad.addColorStop(0.5, '#6a2c70');
-            bgGrad.addColorStop(1, '#1b4d4e');
+            const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.4, width * 0.04, width * 0.5, height * 0.45, width * 0.65);
+            bgGrad.addColorStop(0, '#183a24');
+            bgGrad.addColorStop(1, '#0b140f');
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, width, height);
 
-            const wave1 = ctx.createLinearGradient(0, 0, width, 0);
-            wave1.addColorStop(0, 'rgba(245, 158, 11, 0.72)');
-            wave1.addColorStop(0.55, 'rgba(236, 72, 153, 0.55)');
-            wave1.addColorStop(1, 'rgba(139, 92, 246, 0.6)');
-            ctx.fillStyle = wave1;
-            ctx.beginPath();
-            ctx.moveTo(0, height * 0.4);
-            ctx.bezierCurveTo(width * 0.25, height * 0.2, width * 0.52, height * 0.6, width, height * 0.31);
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
-            ctx.closePath();
-            ctx.fill();
+            const cx = width * 0.5;
+            const cy = height * 0.42;
+            const radius = Math.min(width, height) * 0.19;
 
-            const wave2 = ctx.createLinearGradient(0, height * 0.45, 0, height);
-            wave2.addColorStop(0, 'rgba(15, 118, 110, 0.9)');
-            wave2.addColorStop(1, 'rgba(9, 12, 11, 0.98)');
-            ctx.fillStyle = wave2;
+            ctx.save();
             ctx.beginPath();
-            ctx.moveTo(0, height * 0.55);
-            ctx.bezierCurveTo(width * 0.32, height * 0.42, width * 0.65, height * 0.78, width, height * 0.53);
-            ctx.lineTo(width, height);
-            ctx.lineTo(0, height);
-            ctx.closePath();
+            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.12)';
             ctx.fill();
+            ctx.lineWidth = 5;
+            ctx.strokeStyle = '#22c55e';
+            ctx.stroke();
+
+            ctx.strokeStyle = '#4ade80';
+            ctx.lineWidth = 5;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            ctx.beginPath();
+            ctx.arc(cx, cy - 22, 18, 0, Math.PI * 2);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(cx, cy + 32, 34, Math.PI * 1.12, Math.PI * 1.88);
+            ctx.stroke();
+
+            ctx.font = '700 22px Inter, sans-serif';
+            ctx.fillStyle = '#f1f5f9';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('Người Dùng', cx, cy + radius * 0.58);
+            ctx.restore();
         }
 
         async function shareBannerSnapshot() {
             try {
                 const canvas = document.createElement('canvas');
-                let width = 1280;
-                let height = 720;
+                const width = 1280;
+                const height = 720;
+                canvas.width = width;
+                canvas.height = height;
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return;
 
@@ -924,26 +976,34 @@
                         const tempImg = new Image();
                         tempImg.crossOrigin = 'anonymous';
                         tempImg.onload = function () {
-                            const naturalW = tempImg.naturalWidth || tempImg.width || 1280;
-                            const naturalH = tempImg.naturalHeight || tempImg.height || 720;
-                            width = 1280;
-                            height = Math.max(480, Math.round((naturalH / naturalW) * width));
-                            canvas.width = width;
-                            canvas.height = height;
-                            ctx.drawImage(tempImg, 0, 0, width, height);
+                            const naturalW = tempImg.naturalWidth || tempImg.width || width;
+                            const naturalH = tempImg.naturalHeight || tempImg.height || height;
+                            const targetAspect = width / height;
+                            const sourceAspect = naturalW / naturalH;
+
+                            let sx = 0;
+                            let sy = 0;
+                            let sw = naturalW;
+                            let sh = naturalH;
+
+                            if (sourceAspect > targetAspect) {
+                                sw = Math.round(naturalH * targetAspect);
+                                sx = Math.round((naturalW - sw) / 2);
+                            } else if (sourceAspect < targetAspect) {
+                                sh = Math.round(naturalW / targetAspect);
+                                sy = Math.round((naturalH - sh) / 2);
+                            }
+
+                            ctx.drawImage(tempImg, sx, sy, sw, sh, 0, 0, width, height);
                             resolve();
                         };
                         tempImg.onerror = function () {
-                            canvas.width = width;
-                            canvas.height = height;
                             drawDefaultBannerArtwork(ctx, width, height);
                             resolve();
                         };
                         tempImg.src = customImgEl.src;
                     });
                 } else {
-                    canvas.width = width;
-                    canvas.height = height;
                     drawDefaultBannerArtwork(ctx, width, height);
                 }
 
@@ -989,26 +1049,21 @@
                 const previewCard = document.getElementById('share-preview-card');
                 const previewImg = document.getElementById('share-preview-img');
                 const previewDate = document.getElementById('share-preview-date');
-                const ratioBtn = document.getElementById('share-ratio-btn');
 
                 if (previewImg) {
                     previewImg.src = dataUrl;
-                    sharePreviewRatio = 'full';
-                    previewImg.classList.remove('aspect-square');
-                    previewImg.classList.add('aspect-video');
                 }
-                if (ratioBtn) ratioBtn.textContent = 'Full';
                 if (previewDate) previewDate.textContent = 'BetTanOs Team Photo Share';
                 if (previewCard) previewCard.classList.remove('hidden');
 
                 const downloadLink = document.createElement('a');
                 downloadLink.href = dataUrl;
-                downloadLink.download = `bettanos-team-photo-share-${Date.now()}.png`;
+                downloadLink.download = `bettanos-team-photo-share-16x9-${Date.now()}.png`;
                 document.body.appendChild(downloadLink);
                 downloadLink.click();
                 document.body.removeChild(downloadLink);
 
-                showToast('Đã lưu ảnh • ' + rightDateLine);
+                showToast('Đã lưu ảnh 16:9 • ' + rightDateLine);
             } catch (err) {
                 console.error('Lỗi chụp ảnh chia sẻ:', err);
                 showToast('Không thể chụp ảnh bìa');
@@ -1101,7 +1156,92 @@
             }
         }
 
+        function updateMultiTapUI() {
+            const statusText = document.getElementById('multi-tap-status-text');
+            const toggleBtn = document.getElementById('toggle-multitap-btn');
+            const profileBtn = document.getElementById('profile-btn');
+
+            if (isMultiTapModeEnabled) {
+                if (statusText) statusText.textContent = 'Đang bật • Bấm 1-5 lần để đổi vòng xoay';
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'Tắt';
+                    toggleBtn.classList.remove('bg-[#4ade80]/15', 'text-[#4ade80]');
+                    toggleBtn.classList.add('bg-rose-500/20', 'text-rose-300');
+                }
+                if (profileBtn) profileBtn.classList.add('ring-2', 'ring-[#4ade80]/60');
+            } else {
+                if (statusText) statusText.textContent = 'Đang tắt • Nhấn giữ nút Tài khoản để bật';
+                if (toggleBtn) {
+                    toggleBtn.textContent = 'Bật';
+                    toggleBtn.classList.remove('bg-rose-500/20', 'text-rose-300');
+                    toggleBtn.classList.add('bg-[#4ade80]/15', 'text-[#4ade80]');
+                }
+                if (profileBtn) profileBtn.classList.remove('ring-2', 'ring-[#4ade80]/60');
+            }
+        }
+
+        function toggleMultiTapMode(forceState) {
+            isMultiTapModeEnabled = typeof forceState === 'boolean' ? forceState : !isMultiTapModeEnabled;
+            multiTapCount = 0;
+            clearTimeout(profileClickTimer);
+            updateMultiTapUI();
+
+            if (isMultiTapModeEnabled) {
+                closeAccountMenu();
+                showToast('Đã BẬT chế độ bấm 1-2-3-4-5 lần (Nhấn giữ để tắt)');
+            } else {
+                showToast('Đã TẮT chế độ bấm 1-2-3-4-5 lần');
+            }
+        }
+
+        function handleProfilePressStart(event) {
+            triggerAccountBlurSquare();
+            didHoldTrigger = false;
+            clearTimeout(profileHoldTimer);
+
+            profileHoldTimer = setTimeout(() => {
+                didHoldTrigger = true;
+                toggleMultiTapMode();
+            }, 550);
+        }
+
+        function handleProfilePressEnd() {
+            clearTimeout(profileHoldTimer);
+        }
+
+        function cancelProfileHold() {
+            clearTimeout(profileHoldTimer);
+        }
+
+        function toggleAccountMenu(event) {
+            if (event) event.stopPropagation();
+            closePlatformMenu();
+            const popover = document.getElementById('account-popover');
+            if (!popover) return;
+            updateMultiTapUI();
+            popover.classList.toggle('hidden');
+        }
+
+        function closeAccountMenu() {
+            const popover = document.getElementById('account-popover');
+            if (popover && !popover.classList.contains('hidden')) {
+                popover.classList.add('hidden');
+            }
+        }
+
         function handleProfileClick(event) {
+            if (event) event.stopPropagation();
+
+            if (didHoldTrigger) {
+                didHoldTrigger = false;
+                return;
+            }
+
+            if (!isMultiTapModeEnabled) {
+                toggleAccountMenu();
+                return;
+            }
+
             triggerAccountBlurSquare();
             multiTapCount += 1;
             clearTimeout(profileClickTimer);
@@ -1156,6 +1296,7 @@
         function togglePlatformMenu(event) {
             try {
                 if (event) event.stopPropagation();
+                closeAccountMenu();
                 const popover = document.getElementById('platform-popover');
                 if (!popover) return;
                 popover.classList.toggle('hidden');
@@ -1330,12 +1471,20 @@
                 const toggleBtn = document.getElementById('toggle-banner-btn');
                 const iconCollapse = document.getElementById('banner-icon-collapse');
                 const iconExpand = document.getElementById('banner-icon-expand');
+                const uploadCircle = document.getElementById('banner-upload-circle');
+                const uploadCircleLabel = document.getElementById('banner-upload-circle-label');
 
                 if (isBannerExpanded) {
                     if (miniGrid) {
                         miniGrid.classList.add('hidden');
                         miniGrid.classList.remove('mini-grid-enter');
                     }
+                    if (uploadCircle) {
+                        uploadCircle.classList.remove('w-14', 'h-14', 'mb-6');
+                        uploadCircle.classList.add('w-24', 'h-24', 'sm:w-28', 'sm:h-28', 'mb-4', 'sm:mb-5');
+                    }
+                    if (uploadCircleLabel) uploadCircleLabel.classList.remove('hidden');
+
                     banner.classList.remove('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'banner-mini', 'rounded-lg', 'banner-jump-in', 'banner-jump-out');
                     banner.classList.add('w-full', 'aspect-video', 'rounded-xl');
                     void banner.offsetWidth;
@@ -1357,6 +1506,12 @@
                     iconExpand.classList.add('hidden');
                     showToast('Chế Độ Phóng To');
                 } else {
+                    if (uploadCircle) {
+                        uploadCircle.classList.remove('w-24', 'h-24', 'sm:w-28', 'sm:h-28', 'mb-4', 'sm:mb-5');
+                        uploadCircle.classList.add('w-14', 'h-14', 'mb-6');
+                    }
+                    if (uploadCircleLabel) uploadCircleLabel.classList.add('hidden');
+
                     banner.classList.remove('w-full', 'aspect-video', 'rounded-xl', 'banner-jump-out', 'banner-jump-in');
                     banner.classList.add('w-[140px]', 'sm:w-[168px]', 'h-[140px]', 'sm:h-[168px]', 'banner-mini', 'rounded-lg');
                     void banner.offsetWidth;
@@ -1392,10 +1547,18 @@
         document.addEventListener('click', function (event) {
             const popover = document.getElementById('platform-popover');
             const cookieBtn = document.getElementById('cookie-btn');
-            if (!popover || popover.classList.contains('hidden')) return;
+            if (popover && !popover.classList.contains('hidden')) {
+                if (!popover.contains(event.target) && (!cookieBtn || !cookieBtn.contains(event.target))) {
+                    closePlatformMenu();
+                }
+            }
 
-            if (!popover.contains(event.target) && (!cookieBtn || !cookieBtn.contains(event.target))) {
-                closePlatformMenu();
+            const accountPopover = document.getElementById('account-popover');
+            const profileBtn = document.getElementById('profile-btn');
+            if (accountPopover && !accountPopover.classList.contains('hidden')) {
+                if (!accountPopover.contains(event.target) && (!profileBtn || !profileBtn.contains(event.target))) {
+                    closeAccountMenu();
+                }
             }
         });
 
