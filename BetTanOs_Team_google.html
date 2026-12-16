@@ -1,0 +1,3041 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BetTanOs Team</title>
+    <!-- Tải Tailwind CSS và phông chữ Inter -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        /* Bảng màu & thiết lập nền tối chuẩn mobile native */
+        :root {
+            --bg-app: #060a08;
+            --bg-card: #0c1410;
+            --border-subtle: #16281f;
+            --accent-green: #22c55e;
+            --accent-emerald: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100dvh;
+            background-color: var(--bg-app);
+            color: #f0fdf4;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+        }
+
+        .bt-card {
+            background: linear-gradient(180deg, rgba(16, 29, 22, 0.94) 0%, rgba(10, 18, 14, 0.96) 100%);
+            border: 1px solid rgba(34, 197, 94, 0.16);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        }
+
+        .bt-card-subtle {
+            background-color: rgba(6, 10, 8, 0.75);
+            border: 1px solid var(--border-subtle);
+        }
+
+        /* Hiệu ứng phản hồi chạm trực tiếp trên thiết bị di động */
+        .tap-btn {
+            transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease;
+            touch-action: manipulation;
+            cursor: pointer;
+        }
+
+        .tap-btn:active {
+            transform: scale(0.97);
+        }
+
+        /* Trạng thái nút trên thanh điều hướng 5 mục phía dưới */
+        .bottom-nav-item {
+            position: relative;
+            color: rgba(209, 250, 229, 0.55);
+            border: 1px solid transparent;
+        }
+
+        /* Nút đang chọn: icon sáng màu + gạch ngang bên dưới, không còn nền/viền xanh */
+        .bottom-nav-item.active {
+            background-color: transparent;
+            border-color: transparent;
+            color: #22c55e;
+        }
+
+        .bottom-nav-item.active::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 1px;
+            width: 22px;
+            height: 3px;
+            margin-left: -11px;
+            border-radius: 9999px;
+            background-color: #22c55e;
+            transform-origin: center;
+            animation: navUnderlineGrow 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        /* Khi bấm chọn: gạch dưới bung ra từ giữa, icon nảy lên và chữ trồi nhẹ */
+        .bottom-nav-item.active svg {
+            animation: navIconPop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+        }
+
+        .bottom-nav-item.active span {
+            animation: navLabelRise 0.3s ease-out both;
+        }
+
+        @keyframes navUnderlineGrow {
+            from { transform: scaleX(0); opacity: 0; }
+            to { transform: scaleX(1); opacity: 1; }
+        }
+
+        @keyframes navIconPop {
+            0% { transform: translateY(4px) scale(0.7); }
+            60% { transform: translateY(-3px) scale(1.18); }
+            100% { transform: translateY(0) scale(1); }
+        }
+
+        @keyframes navLabelRise {
+            from { opacity: 0.4; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bottom-nav-item.active::after,
+            .bottom-nav-item.active svg,
+            .bottom-nav-item.active span { animation: none !important; }
+        }
+
+        /* Đảm bảo overlay xác thực ẩn tuyệt đối cả bằng class và display */
+        #auth-screen.auth-hidden {
+            display: none !important;
+            pointer-events: none !important;
+        }
+
+        /* Đảm bảo vùng ứng dụng chính luôn nhận thao tác chạm khi hiển thị */
+        #main-app {
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Hiệu ứng chuyển đổi thanh điều hướng: nút hai bên trượt ra/vào, nút Chuyển đổi xoay */
+        @keyframes navOutL { to { opacity: 0; transform: translateX(-28px) scale(0.85); } }
+        @keyframes navOutR { to { opacity: 0; transform: translateX(28px) scale(0.85); } }
+        @keyframes navInL { from { opacity: 0; transform: translateX(-28px) scale(0.85); } to { opacity: 1; transform: none; } }
+        @keyframes navInR { from { opacity: 0; transform: translateX(28px) scale(0.85); } to { opacity: 1; transform: none; } }
+        @keyframes switchSpinOut { to { transform: rotate(180deg) scale(0.8); } }
+        @keyframes switchSpinIn { from { transform: rotate(-180deg) scale(0.8); } to { transform: none; } }
+        @keyframes switchPop { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+        .nav-out > button:nth-child(-n+2) { animation: navOutL 0.2s ease-in forwards; }
+        .nav-out > button:nth-child(n+4) { animation: navOutR 0.2s ease-in forwards; }
+        .nav-out > [data-nav-switch] svg { animation: switchSpinOut 0.2s ease-in forwards; }
+
+        .nav-in > button:nth-child(-n+2) { animation: navInL 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .nav-in > button:nth-child(n+4) { animation: navInR 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+        .nav-in > [data-nav-switch] { animation: switchPop 0.3s ease; }
+        .nav-in > [data-nav-switch] svg { animation: switchSpinIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+        @media (prefers-reduced-motion: reduce) {
+            .nav-out > *, .nav-in > *, .nav-out svg, .nav-in svg { animation: none !important; }
+        }
+
+        /* Kéo ngón tay dọc thanh dưới: nút đang được trỏ tới nổi lên, thả tay là chọn */
+        .bottom-nav-item {
+            transition: transform 0.18s cubic-bezier(0.2, 0.9, 0.3, 1.3), color 0.15s ease;
+        }
+        .bottom-nav-item.drag-hover {
+            color: #22c55e;
+            transform: translateY(-6px) scale(1.14);
+        }
+        .bottom-nav-item.drag-hover svg {
+            filter: drop-shadow(0 0 6px rgba(34, 197, 94, 0.55));
+        }
+        #bottom-nav.dragging .bottom-nav-item:not(.drag-hover) {
+            opacity: 0.7;
+        }
+
+        /* Hiệu ứng trượt khi đổi trang (bấm nút hoặc vuốt) */
+        @keyframes pageFromRight { from { opacity: 0; transform: translateX(38px); } to { opacity: 1; transform: none; } }
+        @keyframes pageFromLeft { from { opacity: 0; transform: translateX(-38px); } to { opacity: 1; transform: none; } }
+        .page-from-right { animation: pageFromRight 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .page-from-left { animation: pageFromLeft 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @media (prefers-reduced-motion: reduce) {
+            .page-from-right, .page-from-left { animation: none !important; }
+        }
+
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060a08;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #16281f;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-[#060a08] text-emerald-50 antialiased">
+
+    <!-- =====================================================================
+         1. MÀN HÌNH XÁC THỰC (ĐĂNG NHẬP / ĐĂNG KÝ MỚI / VÀO NHANH)
+    ====================================================================== -->
+    <section id="auth-screen"
+             aria-label="Màn hình đăng nhập BetTanOs Team"
+             class="fixed inset-0 z-50 bg-[#060a08] overflow-y-auto flex items-center justify-center p-4">
+        <div class="w-full max-w-[420px] bt-card rounded-3xl p-5 sm:p-6 shadow-[0_20px_60px_rgba(0,0,0,0.75)] flex flex-col gap-4 my-auto">
+            <!-- Biểu tượng và tiêu đề thương hiệu -->
+            <div class="flex flex-col items-center text-center gap-2 pt-1">
+                <div class="w-14 h-14 rounded-2xl bg-[#22c55e]/15 border border-[#22c55e]/45 flex items-center justify-center text-[#22c55e] shadow-[0_0_25px_rgba(34,197,94,0.18)]">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl font-extrabold tracking-wide text-[#22c55e]">BETTANOS TEAM</h1>
+                <p id="auth-subtitle" class="text-xs text-emerald-100/70">Đăng nhập để tiếp tục vào giao diện</p>
+            </div>
+
+            <!-- Thanh chuyển tab Đăng Nhập / Đăng Ký Mới -->
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#060a08] border border-[#16281f]">
+                <button id="tab-login-btn"
+                        type="button"
+                        class="tap-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#22c55e] text-[#060a08]">
+                    Đăng Nhập
+                </button>
+                <button id="tab-register-btn"
+                        type="button"
+                        class="tap-btn py-2.5 px-3 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white">
+                    Đăng Ký Mới
+                </button>
+            </div>
+
+            <!-- Biểu mẫu đăng nhập / đăng ký -->
+            <form id="auth-form" class="flex flex-col gap-3.5" novalidate>
+                <!-- Tên hiển thị (chỉ hiện khi chọn tab Đăng Ký Mới) -->
+                <div id="register-display-group" class="hidden flex-col gap-1.5">
+                    <label for="auth-display-name" class="text-xs font-semibold text-emerald-100/85">
+                        Tên hiển thị
+                    </label>
+                    <input id="auth-display-name"
+                           type="text"
+                           maxlength="40"
+                           autocomplete="nickname"
+                           placeholder="Nhập tên hiển thị của bạn..."
+                           class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3.5 py-3 text-xs sm:text-sm text-white placeholder-emerald-100/35">
+                </div>
+
+                <!-- Tên tài khoản -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="auth-username" class="text-xs font-semibold text-emerald-100/85">
+                        Tên tài khoản
+                    </label>
+                    <input id="auth-username"
+                           type="text"
+                           maxlength="32"
+                           autocomplete="username"
+                           placeholder="Nhập tên tài khoản..."
+                           class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3.5 py-3 text-xs sm:text-sm text-white placeholder-emerald-100/35">
+                </div>
+
+                <!-- Mật khẩu -->
+                <div class="flex flex-col gap-1.5">
+                    <label for="auth-password" class="text-xs font-semibold text-emerald-100/85">
+                        Mật khẩu
+                    </label>
+                    <div class="relative flex items-center">
+                        <input id="auth-password"
+                               type="password"
+                               maxlength="64"
+                               autocomplete="current-password"
+                               placeholder="Nhập mật khẩu..."
+                               class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none pl-3.5 pr-16 py-3 text-xs sm:text-sm text-white placeholder-emerald-100/35">
+                        <button id="toggle-password-btn"
+                                type="button"
+                                class="tap-btn absolute right-2 px-2.5 py-1.5 rounded-lg text-[11px] font-bold text-emerald-100/75 hover:text-[#22c55e]">
+                            Hiện
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Ghi nhớ đăng nhập & Vào nhanh -->
+                <div class="flex items-center justify-between gap-2 pt-0.5">
+                    <label for="remember-login-checkbox" class="inline-flex items-center gap-2 cursor-pointer text-[11px] sm:text-xs text-emerald-100/75">
+                        <input id="remember-login-checkbox"
+                               type="checkbox"
+                               checked
+                               class="w-4 h-4 rounded accent-[#22c55e] cursor-pointer">
+                        <span>Ghi nhớ đăng nhập trên máy này</span>
+                    </label>
+
+                    <button id="quick-access-btn"
+                            type="button"
+                            class="tap-btn px-2.5 py-1.5 rounded-lg text-xs font-extrabold text-[#10b981] hover:text-[#22c55e] underline underline-offset-4 shrink-0">
+                        Vào nhanh
+                    </button>
+                </div>
+
+                <!-- Thông báo lỗi ngắn gọn trong khung đăng nhập -->
+                <p id="auth-error-msg" class="hidden text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/30 rounded-xl px-3 py-2"></p>
+
+                <!-- Nút gửi biểu mẫu chính -->
+                <button id="auth-submit-btn"
+                        type="submit"
+                        class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-[#22c55e] hover:bg-[#10b981] text-[#060a08] font-extrabold text-sm shadow-[0_8px_24px_rgba(34,197,94,0.28)]">
+                    Đăng Nhập
+                </button>
+
+                <!-- Đăng nhập bằng Google (Firebase) -->
+                <div class="flex items-center gap-2.5 text-[11px] text-emerald-100/45">
+                    <span class="flex-1 h-px bg-[#16281f]"></span><span>hoặc</span><span class="flex-1 h-px bg-[#16281f]"></span>
+                </div>
+                <button id="google-login-btn"
+                        type="button"
+                        class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-gray-100 text-[#1f1f1f] font-bold text-sm flex items-center justify-center gap-2.5">
+                    <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 48 48" aria-hidden="true">
+                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                    </svg>
+                    <span id="google-login-label">Đăng nhập bằng Google</span>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         2. KHÔNG GIAN LÀM VIỆC CHÍNH (SẠCH, TRỐNG SẴN SÀNG BỔ SUNG TÍNH NĂNG)
+    ====================================================================== -->
+    <div id="main-app" class="min-h-dvh w-full max-w-[520px] mx-auto px-3.5 pt-3 pb-24 flex flex-col">
+        <main id="main-workspace" class="flex-1 w-full flex flex-col gap-3.5" aria-label="Vùng làm việc chính">
+            <!-- Màn hình Trang chủ -->
+            <section id="home-view" class="hidden flex-col gap-3.5" aria-label="Trang chủ BetTan Supreme">
+                <!-- Thanh đầu trang: tên app + tìm kiếm + 3 chấm, gạch ngăn cách; ẩn khi lướt xuống, hiện lại khi lướt ngược lên -->
+                <header id="home-header"
+                        class="fixed top-0 inset-x-0 z-30 bg-[#060a08] border-b border-[#16281f] transition-transform duration-300">
+                    <div class="w-full max-w-[520px] mx-auto px-3.5 pt-[max(env(safe-area-inset-top),0.5rem)]">
+                        <div class="flex items-center justify-between gap-3 pb-2.5">
+                            <h1 class="text-lg font-extrabold tracking-wide text-white truncate">BetTan <span class="text-[#22c55e]">Supreme</span></h1>
+                            <div class="relative flex items-center gap-1 shrink-0">
+                                <button id="home-search-btn" type="button" aria-label="Tìm kiếm"
+                                        class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                    <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                                    </svg>
+                                </button>
+                                <button id="home-menu-btn" type="button" aria-label="Thêm tùy chọn"
+                                        class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                    <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                                        <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+                                    </svg>
+                                </button>
+                                <div id="home-menu" class="hidden absolute right-0 top-11 w-48 rounded-2xl p-1.5 flex-col gap-0.5 bg-[#0c1410] border border-[#22c55e]/35 shadow-[0_12px_32px_rgba(0,0,0,0.7)]">
+                                    <button type="button" data-home-menu="refresh" class="tap-btn w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-[#22c55e]/10">Làm mới trang</button>
+                                    <button type="button" data-home-menu="about" class="tap-btn w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-50 hover:bg-[#22c55e]/10">Giới thiệu</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="home-search-wrap" class="hidden pb-2.5">
+                            <div class="bt-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-[#22c55e]/60">
+                                <svg class="w-4 h-4 text-[#22c55e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                                </svg>
+                                <input id="home-search-input" type="search" placeholder="Tìm trong trang chủ..."
+                                       aria-label="Tìm kiếm trang chủ"
+                                       class="w-full bg-transparent text-xs sm:text-sm font-medium text-white placeholder-emerald-100/40 focus:outline-none">
+                            </div>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Khung video nền tảng -->
+                <div data-home-section data-keywords="video nền tảng giới thiệu" class="bt-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#22c55e]">Video nền tảng</h2></div>
+                    <div class="relative aspect-video rounded-2xl overflow-hidden border border-[#16281f] bg-gradient-to-br from-[#0f2a1b] to-[#060a08] flex items-center justify-center">
+                        <button id="home-video-play" type="button" aria-label="Phát video"
+                                class="tap-btn w-14 h-14 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/50 text-[#22c55e] flex items-center justify-center">
+                            <svg class="w-6 h-6 ml-0.5 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
+                        <span class="absolute bottom-2 left-3 text-[11px] text-emerald-100/60">Chưa có video</span>
+                    </div>
+                </div>
+
+                <!-- Khung ảnh bìa -->
+                <div data-home-section data-keywords="ảnh bìa chụp" class="bt-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#22c55e]">Ảnh bìa</h2></div>
+                    <div class="aspect-[16/7] rounded-2xl border border-dashed border-[#22c55e]/35 bg-[#060a08]/70 flex flex-col items-center justify-center gap-1.5 text-emerald-100/55">
+                        <svg class="w-7 h-7 text-[#22c55e]/80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                            <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>
+                        </svg>
+                        <span class="text-[11px] font-semibold">Khung ảnh bìa</span>
+                    </div>
+                </div>
+
+                <!-- Khung tính năng mới -->
+                <div data-home-section data-keywords="tính năng mới cập nhật" class="bt-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#22c55e]">Tính năng mới</h2></div>
+                    <div class="flex flex-col gap-2">
+                        <div class="bt-card-subtle rounded-2xl px-3.5 py-2.5 flex items-start gap-3">
+                            <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">MỚI</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white">Menu 3 chấm trên bài viết</div>
+                                <div class="text-[11px] text-emerald-100/60 leading-relaxed">Xoá, chỉnh sửa, lưu và chia sẻ bài viết.</div>
+                            </div>
+                        </div>
+                        <div class="bt-card-subtle rounded-2xl px-3.5 py-2.5 flex items-start gap-3">
+                            <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">MỚI</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white">Nút Chuyển đổi</div>
+                                <div class="text-[11px] text-emerald-100/60 leading-relaxed">Đổi qua lại giữa hai bộ nút điều hướng.</div>
+                            </div>
+                        </div>
+                        <div class="bt-card-subtle rounded-2xl px-3.5 py-2.5 flex items-start gap-3">
+                            <span class="mt-0.5 shrink-0 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">MỚI</span>
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white">Danh sách bạn bè</div>
+                                <div class="text-[11px] text-emerald-100/60 leading-relaxed">Thêm và xoá bạn bè trong tab Bạn Bè.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khung thống kê server Minecraft -->
+                <div data-home-section data-keywords="thống kê server minecraft máy chủ" class="bt-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#22c55e]">Server Minecraft</h2><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">CHƯA KẾT NỐI</span></div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bt-card-subtle rounded-2xl p-3 flex flex-col gap-1">
+                            <span class="text-[11px] text-emerald-100/60">Trạng thái</span>
+                            <span class="text-sm font-extrabold text-white">--</span>
+                        </div>
+                        <div class="bt-card-subtle rounded-2xl p-3 flex flex-col gap-1">
+                            <span class="text-[11px] text-emerald-100/60">Người chơi</span>
+                            <span class="text-sm font-extrabold text-white">-- / --</span>
+                        </div>
+                        <div class="bt-card-subtle rounded-2xl p-3 flex flex-col gap-1">
+                            <span class="text-[11px] text-emerald-100/60">Phiên bản</span>
+                            <span class="text-sm font-extrabold text-white">--</span>
+                        </div>
+                        <div class="bt-card-subtle rounded-2xl p-3 flex flex-col gap-1">
+                            <span class="text-[11px] text-emerald-100/60">Ping</span>
+                            <span class="text-sm font-extrabold text-white">-- ms</span>
+                        </div>
+                    </div>
+                    <div class="bt-card-subtle rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <span class="text-emerald-100/60">Địa chỉ server</span>
+                        <span class="font-bold text-white">Chưa thiết lập</span>
+                    </div>
+                </div>
+
+                <!-- Khung nhóm và cộng đồng -->
+                <div data-home-section data-keywords="nhóm cộng đồng bettanos team" class="bt-card rounded-3xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2"><h2 class="text-sm font-extrabold text-[#22c55e]">Nhóm và Cộng đồng</h2></div>
+                    <button type="button" data-home-go="posts"
+                            class="tap-btn w-full bt-card-subtle rounded-2xl px-3.5 py-3 flex items-center gap-3 text-left">
+                        <div class="w-10 h-10 rounded-2xl bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e] font-extrabold text-xs flex items-center justify-center shrink-0">BT</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-sm font-extrabold text-white truncate">BETTANOS TEAM</div>
+                            <div class="text-[11px] text-emerald-100/60">Xem bài viết của cộng đồng</div>
+                        </div>
+                        <svg class="w-4 h-4 text-[#22c55e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m9 6 6 6-6 6"/></svg>
+                    </button>
+                </div>
+
+                <div id="home-no-result" class="hidden bt-card rounded-3xl p-5 text-center text-xs text-emerald-100/65">
+                    Không tìm thấy nội dung phù hợp.
+                </div>
+
+                <!-- Bản quyền -->
+                <footer class="pt-2 pb-2 text-center text-[11px] leading-relaxed text-emerald-100/45">
+                    @BT2026 © BetTan 2026 - Được Thoải Mái Và Luôn Có Vi Phạm
+                </footer>
+            </section>
+
+            <!-- Màn hình BetTan Messenger -->
+            <section id="messages-view" class="hidden flex-col gap-3" aria-label="BetTan Messenger">
+                <header class="sticky top-0 z-20 -mx-3.5 px-3.5 pt-2 pb-2.5 bg-[#060a08] border-b border-[#16281f]">
+                    <div class="flex items-center justify-between gap-2">
+                        <h1 class="text-lg font-extrabold tracking-wide text-white truncate">BetTan <span class="text-[#22c55e]">Messenger</span></h1>
+                        <div class="flex items-center gap-0.5 shrink-0">
+                            <button id="msg-create-group-btn" type="button" title="Tạo nhóm" aria-label="Tạo nhóm"
+                                    class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path stroke-linecap="round" d="M19 8v6M16 11h6"/>
+                                </svg>
+                            </button>
+                            <button id="msg-search-btn" type="button" title="Tìm kiếm" aria-label="Tìm kiếm"
+                                    class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                                </svg>
+                            </button>
+                            <button id="msg-create-server-btn" type="button" title="Tạo server" aria-label="Tạo server"
+                                    class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path stroke-linecap="round" d="M7 7h.01M7 17h.01"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="msg-search-wrap" class="hidden pt-2.5">
+                        <div class="bt-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-[#22c55e]/60">
+                            <svg class="w-4 h-4 text-[#22c55e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                            <input id="msg-search-input" type="search" placeholder="Tìm cuộc trò chuyện..." aria-label="Tìm cuộc trò chuyện"
+                                   class="w-full bg-transparent text-xs sm:text-sm font-medium text-white placeholder-emerald-100/40 focus:outline-none">
+                        </div>
+                    </div>
+                </header>
+                <div id="msg-servers" class="hidden gap-2.5 overflow-x-auto pb-1" data-no-swipe></div>
+                <div id="msg-list" class="flex flex-col gap-2"></div>
+            </section>
+
+            <!-- Màn hình Bạn Bè -->
+            <section id="friends-view" class="hidden flex-col gap-3.5" aria-label="Danh sách bạn bè">
+                <div class="bt-card rounded-3xl px-4 py-3 flex items-center justify-between gap-3">
+                    <h2 class="text-base font-extrabold text-[#22c55e]">Bạn bè</h2>
+                    <span id="friends-count" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">0 người</span>
+                </div>
+
+                <form id="friend-add-form" class="bt-card rounded-3xl p-3.5 flex items-center gap-2" novalidate>
+                    <input id="friend-name-input"
+                           type="text"
+                           maxlength="40"
+                           placeholder="Nhập tên bạn bè..."
+                           aria-label="Tên bạn bè"
+                           class="flex-1 min-w-0 rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3 py-2.5 text-xs sm:text-sm text-white placeholder-emerald-100/35">
+                    <button type="submit"
+                            class="tap-btn shrink-0 px-4 py-2.5 rounded-xl bg-[#22c55e] hover:bg-[#10b981] text-[#060a08] text-xs font-extrabold">
+                        Thêm bạn
+                    </button>
+                </form>
+
+                <div id="friends-list" class="flex flex-col gap-2.5"></div>
+            </section>
+
+            <!-- Màn hình Bài Viết (hiển thị khi chọn tab 'posts') -->
+            <section id="posts-view" class="hidden flex-col gap-3.5" aria-label="Giao diện bài viết">
+                <!-- Thanh đầu trang: BETTANOS TEAM + Ngày + Nút thông báo '!' -->
+                <div class="bt-card rounded-3xl px-4 py-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e] font-extrabold text-xs flex items-center justify-center shrink-0">
+                            BT
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-sm font-extrabold tracking-wide text-white truncate">
+                                BETTANOS TEAM
+                            </div>
+                            <div id="posts-header-date" class="text-[11px] font-medium text-[#22c55e]/90">
+                                10/12/2026
+                            </div>
+                        </div>
+                    </div>
+                    <button id="posts-info-btn"
+                            type="button"
+                            aria-label="Thông báo cộng đồng"
+                            class="tap-btn w-9 h-9 rounded-2xl bg-[#22c55e]/12 border border-[#22c55e]/35 text-[#22c55e] font-extrabold text-sm flex items-center justify-center shrink-0">
+                        !
+                    </button>
+                </div>
+
+                <!-- Thanh tìm kiếm bài viết trực tiếp -->
+                <div class="bt-card rounded-2xl px-3.5 py-2.5 flex items-center gap-2.5 focus-within:border-[#22c55e]/60">
+                    <svg class="w-4 h-4 text-[#22c55e] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="7"/>
+                        <path stroke-linecap="round" d="m20 20-3.5-3.5"/>
+                    </svg>
+                    <input id="posts-search-input"
+                           type="search"
+                           placeholder="TÌM KIẾM BÀI VIẾT ...."
+                           aria-label="Tìm kiếm bài viết"
+                           class="w-full bg-transparent text-xs sm:text-sm font-medium text-white placeholder-emerald-100/40 focus:outline-none">
+                </div>
+
+                <!-- Khung tạo bài viết mới -->
+                <form id="post-composer-form" class="bt-card rounded-3xl p-3.5 sm:p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold text-[#22c55e]">Đăng bài viết mới</span>
+                    </div>
+
+                    <textarea id="post-content-input"
+                              rows="2"
+                              maxlength="300"
+                              placeholder="Chia sẻ khoảnh khắc cùng BetTanOs Team..."
+                              class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3 py-2.5 text-xs sm:text-sm text-white placeholder-emerald-100/35 resize-none"></textarea>
+
+                    <!-- Xem trước ảnh đính kèm nếu người dùng tải ảnh lên -->
+                    <div id="post-image-preview-wrap" class="hidden relative rounded-2xl overflow-hidden border border-[#16281f] bg-[#060a08]">
+                        <img id="post-image-preview-img"
+                             src=""
+                             alt="Xem trước ảnh bài viết"
+                             class="w-full max-h-56 object-cover">
+                        <button id="remove-post-image-btn"
+                                type="button"
+                                class="tap-btn absolute top-2 right-2 px-2.5 py-1 rounded-xl bg-[#060a08]/90 border border-rose-500/40 text-[11px] font-bold text-rose-300">
+                            Xóa ảnh
+                        </button>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="post-image-file-input"
+                               class="tap-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#060a08] border border-[#22c55e]/35 text-xs font-bold text-[#22c55e]">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <path d="m21 15-5-5L5 21"/>
+                            </svg>
+                            <span>Chọn ảnh</span>
+                        </label>
+                        <input id="post-image-file-input"
+                               type="file"
+                               accept="image/*"
+                               class="hidden">
+
+                        <button type="submit"
+                                class="tap-btn px-4 py-2 rounded-xl bg-[#22c55e] hover:bg-[#10b981] text-[#060a08] text-xs font-extrabold">
+                            Đăng bài
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Danh sách bài viết -->
+                <div id="posts-feed-list" class="flex flex-col gap-3"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- =====================================================================
+         3. THANH ĐIỀU HƯỚNG CỐ ĐỊNH 5 NÚT Ở PHÍA DƯỚI
+    ====================================================================== -->
+    <nav id="bottom-nav" data-no-swipe aria-label="Thanh điều hướng chính"
+         style="touch-action: none;"
+         class="fixed bottom-0 inset-x-0 z-[45] bg-[#060a08]/95 backdrop-blur-md border-t border-[#16281f] px-2 py-2">
+        <!-- Bộ nút A: Trang chủ, 4 ô, Chuyển đổi, Bài Viết, Trang Cá Nhân -->
+        <div id="nav-set-a" class="w-full max-w-[520px] mx-auto grid grid-cols-5 gap-1">
+            <button type="button"
+                    data-nav-tab="home"
+                    class="tap-btn bottom-nav-item active rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Trang chủ</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="grid"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">4 ô</span>
+            </button>
+            <button type="button"
+                    data-nav-switch="true"
+                    aria-label="Chuyển đổi thanh điều hướng"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4m4 4H7"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Chuyển đổi</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="posts"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6M8 13h8M8 17h5"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Bài Viết</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="profile"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 1 0-16 0"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Trang Cá Nhân</span>
+            </button>
+        </div>
+        <!-- Bộ nút B: Bạn Bè, Mọi Người, Chuyển đổi, Tin nhắn, Menu -->
+        <div id="nav-set-b" class="hidden w-full max-w-[520px] mx-auto grid-cols-5 gap-1">
+            <button type="button"
+                    data-nav-tab="friends"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Bạn Bè</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="people"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="8" r="3"/><path stroke-linecap="round" stroke-linejoin="round" d="M6.5 20v-1.5a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4V20"/><circle cx="4.5" cy="10" r="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 19v-1a3 3 0 0 1 3-3"/><circle cx="19.5" cy="10" r="2"/><path stroke-linecap="round" stroke-linejoin="round" d="M22 19v-1a3 3 0 0 0-3-3"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Mọi Người</span>
+            </button>
+            <button type="button"
+                    data-nav-switch="true"
+                    aria-label="Chuyển đổi thanh điều hướng"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4m4 4H7"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Chuyển đổi</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="messages"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a8 8 0 0 1-11.6 7.1L3 21l1.9-5.4A8 8 0 1 1 21 12Z"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Tin nhắn</span>
+            </button>
+            <button type="button"
+                    data-nav-tab="menu"
+                    class="tap-btn bottom-nav-item rounded-2xl py-2 px-1 flex flex-col items-center justify-center gap-1">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+                <span class="text-[10px] font-bold leading-none truncate max-w-full">Menu</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- =====================================================================
+         4. MÀN HÌNH TRANG CÁ NHÂN (XEM / SỬA HỒ SƠ / ĐĂNG XUẤT)
+    ====================================================================== -->
+    <section id="profile-screen"
+             aria-label="Trang Cá Nhân"
+             class="hidden fixed inset-0 z-40 bg-[#060a08] overflow-y-auto p-3.5 sm:p-4 pb-24">
+        <div class="w-full max-w-[520px] mx-auto flex flex-col gap-3.5 pb-6">
+            <!-- Thanh tiêu đề Trang Cá Nhân và nút Đóng -->
+            <div class="bt-card rounded-2xl px-4 py-3 flex items-center justify-between gap-2">
+                <h2 class="text-base font-extrabold text-[#22c55e]">Trang Cá Nhân</h2>
+            </div>
+
+            <!-- Thẻ thông tin hồ sơ -->
+            <div class="bt-card rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div class="flex items-center gap-3.5 min-w-0">
+                        <div id="profile-avatar-letter"
+                             class="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#22c55e]/25 to-[#10b981]/10 border border-[#22c55e]/55 text-[#22c55e] text-xl font-extrabold flex items-center justify-center shrink-0">
+                            T
+                        </div>
+                        <div class="min-w-0">
+                            <h3 id="profile-display-title" class="text-base sm:text-lg font-extrabold text-white truncate">
+                                Thành Viên BT
+                            </h3>
+                            <div class="flex items-center gap-1.5 mt-1">
+                                <span id="profile-uid-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#060a08] border border-[#16281f] text-emerald-100/60">UID • Chưa hoạt động</span>
+                                <button id="profile-uid-copy" type="button" aria-label="Sao chép UID" title="Sao chép UID"
+                                        class="hidden tap-btn w-7 h-7 rounded-lg bg-[#22c55e]/10 border border-[#22c55e]/35 text-[#22c55e] items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 mt-1">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e]">
+                                    BETTANOS TEAM
+                                </span>
+                                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#10b981]/12 border border-[#10b981]/35 text-[#10b981]">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-[#22c55e]"></span>
+                                    <span>Đang hoạt động</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button id="toggle-edit-profile-btn"
+                            type="button"
+                            class="tap-btn px-3 py-1.5 rounded-xl bg-[#060a08] border border-[#22c55e]/40 hover:bg-[#22c55e]/15 text-[11px] font-bold text-[#22c55e] shrink-0">
+                        Chỉnh sửa hồ sơ
+                    </button>
+                </div>
+
+                <!-- Tiểu sử / giới thiệu ngắn -->
+                <p id="profile-bio-text"
+                   class="text-xs text-emerald-100/80 bg-[#060a08]/80 border border-[#16281f] rounded-2xl px-3.5 py-2.5 leading-relaxed">
+                    Thành viên cộng đồng BetTanOs Team.
+                </p>
+
+                <!-- Biểu mẫu chỉnh sửa tên hiển thị & tiểu sử -->
+                <form id="profile-edit-form" class="hidden flex-col gap-3 bt-card-subtle rounded-2xl p-3.5">
+                    <div class="flex flex-col gap-1">
+                        <label for="edit-profile-name-input" class="text-[11px] font-semibold text-emerald-100/85">
+                            Tên hiển thị
+                        </label>
+                        <input id="edit-profile-name-input"
+                               type="text"
+                               maxlength="40"
+                               placeholder="Nhập tên hiển thị..."
+                               class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3 py-2.5 text-xs text-white placeholder-emerald-100/35">
+                    </div>
+
+                    <div class="flex flex-col gap-1">
+                        <label for="edit-profile-bio-input" class="text-[11px] font-semibold text-emerald-100/85">
+                            Giới thiệu ngắn
+                        </label>
+                        <textarea id="edit-profile-bio-input"
+                                  rows="2"
+                                  maxlength="140"
+                                  placeholder="Nhập lời giới thiệu ngắn về bạn..."
+                                  class="w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3 py-2 text-xs text-white placeholder-emerald-100/35 resize-none"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2">
+                        <button id="cancel-edit-profile-btn"
+                                type="button"
+                                class="tap-btn px-3 py-2 rounded-xl bg-[#060a08] border border-[#16281f] text-xs font-semibold text-emerald-100/75">
+                            Hủy
+                        </button>
+                        <button type="submit"
+                                class="tap-btn px-4 py-2 rounded-xl bg-[#22c55e] hover:bg-[#10b981] text-[#060a08] text-xs font-extrabold">
+                            Lưu thay đổi
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Nút đăng xuất tài khoản -->
+                <button id="profile-logout-btn"
+                        type="button"
+                        class="tap-btn w-full py-3.5 px-4 rounded-2xl bg-rose-950/60 border border-rose-500/45 text-rose-300 hover:bg-rose-900/60 font-bold text-xs sm:text-sm">
+                    Đăng Xuất Tài Khoản
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         MESSENGER: MÀN HÌNH CHAT, BẢNG TÙY CHỌN, HỘP THOẠI, BÓNG CHAT
+    ====================================================================== -->
+    <section id="chat-screen" data-no-swipe aria-label="Cuộc trò chuyện"
+             class="hidden fixed inset-0 z-[60] bg-[#060a08] flex-col">
+        <div class="shrink-0 border-b border-[#16281f] px-3 pt-[max(env(safe-area-inset-top),0.5rem)] pb-2.5 flex items-center gap-2.5">
+            <button id="chat-back-btn" type="button" aria-label="Quay lại"
+                    class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m15 6-6 6 6 6"/></svg>
+            </button>
+            <div id="chat-avatar" class="w-10 h-10 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] font-extrabold text-sm flex items-center justify-center shrink-0">T</div>
+            <div class="min-w-0 flex-1">
+                <div id="chat-title" class="text-sm font-extrabold text-white truncate"></div>
+                <div id="chat-sub" class="text-[11px] text-emerald-100/55 truncate"></div>
+            </div>
+        </div>
+        <div id="chat-note" class="hidden shrink-0 mx-3 mt-2.5 bt-card-subtle rounded-2xl px-3.5 py-2 text-[11px] text-emerald-100/80 leading-relaxed"></div>
+        <div id="chat-bt2f-bar" class="hidden shrink-0 mx-3 mt-2.5 items-center gap-2 text-[11px]">
+            <span class="text-emerald-100/60 shrink-0">BT2F • Gửi bằng:</span>
+            <button type="button" data-send-as="owner" class="tap-btn px-3 py-1.5 rounded-xl border text-[11px] font-bold">Tài khoản của tôi</button>
+            <button type="button" data-send-as="guest" class="tap-btn px-3 py-1.5 rounded-xl border text-[11px] font-bold">Người mượn</button>
+        </div>
+        <div id="chat-messages" class="flex-1 overflow-y-auto px-3 py-3 flex flex-col gap-2"></div>
+        <form id="chat-form" class="shrink-0 border-t border-[#16281f] px-3 pt-2.5 pb-[max(env(safe-area-inset-bottom),0.75rem)] flex items-center gap-2" novalidate>
+            <input id="chat-input" type="text" maxlength="500" autocomplete="off" placeholder="Nhập tin nhắn..." aria-label="Nhập tin nhắn"
+                   class="flex-1 min-w-0 rounded-2xl bg-[#0c1410] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder-emerald-100/35">
+            <button type="submit" class="tap-btn shrink-0 px-4 py-2.5 rounded-2xl bg-[#22c55e] text-[#060a08] text-xs font-extrabold">Gửi</button>
+        </form>
+    </section>
+
+    <div id="msg-sheet" data-no-swipe class="hidden fixed inset-0 z-[65] items-center justify-center p-4">
+        <button id="msg-sheet-backdrop" type="button" aria-label="Đóng" class="absolute inset-0 bg-black/60"></button>
+        <div class="relative w-full max-w-[360px] max-h-[85dvh] overflow-y-auto bg-[#0c1410] border border-[#22c55e]/30 rounded-3xl p-3 flex flex-col gap-1 shadow-[0_20px_60px_rgba(0,0,0,0.75)]">
+            <div id="msg-sheet-head" class="flex flex-col items-center gap-2 px-2 pt-2 pb-3 border-b border-[#16281f] text-center"></div>
+            <div id="msg-sheet-items" class="flex flex-col gap-0.5 pt-1"></div>
+        </div>
+    </div>
+
+    <div id="msg-modal" data-no-swipe class="hidden fixed inset-0 z-[70] items-center justify-center p-4 bg-black/70">
+        <div class="w-full max-w-[420px] max-h-[85dvh] overflow-y-auto bt-card rounded-3xl p-4 flex flex-col gap-3">
+            <h3 id="msg-modal-title" class="text-base font-extrabold text-[#22c55e]"></h3>
+            <div id="msg-modal-body" class="flex flex-col gap-3"></div>
+            <div id="msg-modal-actions" class="flex items-center justify-end gap-2"></div>
+        </div>
+    </div>
+
+    <div id="chat-bubbles" class="fixed right-3 top-1/3 z-[44] flex flex-col gap-3 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         5. THÔNG BÁO TOAST GỌN GÀNG
+    ====================================================================== -->
+    <div id="toast-container"
+         aria-live="polite"
+         class="pointer-events-none fixed bottom-20 inset-x-0 z-50 flex justify-center px-4">
+        <div id="toast-message"
+             class="opacity-0 translate-y-2 transition-all duration-200 px-4 py-2.5 rounded-2xl bg-[#0c1410]/95 border border-[#22c55e]/55 text-xs font-bold text-[#22c55e] shadow-[0_10px_30px_rgba(0,0,0,0.8)] backdrop-blur-md text-center max-w-[90vw]">
+            Thông báo
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         6. LOGIC JAVASCRIPT TRỰC TIẾP, ỔN ĐỊNH CHO CLICK & TOUCH
+    ====================================================================== -->
+    <!-- Firebase Auth (đăng nhập Google), nạp qua CDN dạng ES module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import {
+            getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect,
+            getRedirectResult, signOut
+        } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAOEiiI-mJdbRa1MH5RQPyratBJD0GHgM4",
+            authDomain: "bettan-supreme.firebaseapp.com",
+            projectId: "bettan-supreme",
+            storageBucket: "bettan-supreme.firebasestorage.app",
+            messagingSenderId: "682436336525",
+            appId: "1:682436336525:web:d2818370ad774af86b3bc4",
+            measurementId: "G-RN2NBV4KQ0"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+
+        const pick = (u) => u ? {
+            uid: u.uid,
+            email: u.email || '',
+            displayName: u.displayName || (u.email ? u.email.split('@')[0] : 'Thành Viên BT')
+        } : null;
+
+        window.btFirebase = {
+            /* Popup trước; nếu trình duyệt chặn popup thì chuyển sang redirect */
+            async signIn() {
+                try {
+                    const res = await signInWithPopup(auth, provider);
+                    return pick(res.user);
+                } catch (err) {
+                    const redirectCodes = ['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment'];
+                    if (redirectCodes.includes(err.code)) {
+                        await signInWithRedirect(auth, provider);
+                        return null;
+                    }
+                    throw err;
+                }
+            },
+            signOut() { return signOut(auth).catch(() => {}); },
+            redirectPromise: getRedirectResult(auth).then((r) => (r ? pick(r.user) : null)).catch(() => null)
+        };
+    </script>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const STORAGE_KEYS = {
+                SESSION: 'bettanos_spa_session_v3',
+                USERS: 'bettanos_spa_users_v3',
+                PROFILE: 'bettanos_spa_profile_v3',
+                POSTS: 'bettanos_spa_posts_v4',
+                SAVED: 'bettanos_spa_saved_v1',
+                FRIENDS: 'bettanos_spa_friends_v1',
+                MESSENGER: 'bettanos_spa_messenger_v1',
+                HIDDEN: 'bettanos_spa_hidden_posts_v1',
+                REPORTS: 'bettanos_spa_reports_v1'
+            };
+
+            function formatPostDate(dateObj) {
+                const target = dateObj instanceof Date ? dateObj : new Date();
+                const dd = String(target.getDate()).padStart(2, '0');
+                const mm = String(target.getMonth() + 1).padStart(2, '0');
+                const yyyy = target.getFullYear();
+                return `${dd}/${mm}/${yyyy}`;
+            }
+
+            const DEFAULT_POSTS = [
+                {
+                    id: 'post-nether-hungphan',
+                    author: 'Hưng Phan',
+                    timeLabel: '10/12/2026',
+                    caption: 'vừa qua mình đi đào nether nè :)) công nhận vui thiệt... :)?',
+                    mediaType: 'nether-canvas',
+                    imageData: ''
+                }
+            ];
+
+            const state = {
+                authMode: 'login',
+                session: null,
+                profile: {
+                    displayName: 'Thành Viên BT',
+                    bio: 'Thành viên cộng đồng BetTanOs Team.'
+                },
+                posts: [],
+                draftImageData: '',
+                searchQuery: '',
+                savedIds: [],
+                hiddenIds: [],
+                reports: [],
+                friends: [],
+                navSet: 'a',
+                navAnimating: false,
+                openMenuId: null,
+                confirmDeleteId: null,
+                editingId: null,
+                activeTab: 'home',
+                isEditingProfile: false,
+                toastTimer: null
+            };
+
+            function readJSON(key, fallback) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    return raw ? JSON.parse(raw) : fallback;
+                } catch (_err) {
+                    return fallback;
+                }
+            }
+
+            function writeJSON(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (_err) {
+                    return false;
+                }
+            }
+
+            function showToast(message) {
+                const toastEl = document.getElementById('toast-message');
+                if (!toastEl) return;
+                toastEl.textContent = message;
+                toastEl.classList.remove('opacity-0', 'translate-y-2');
+                toastEl.classList.add('opacity-100', 'translate-y-0');
+
+                if (state.toastTimer) {
+                    clearTimeout(state.toastTimer);
+                }
+                state.toastTimer = setTimeout(() => {
+                    toastEl.classList.remove('opacity-100', 'translate-y-0');
+                    toastEl.classList.add('opacity-0', 'translate-y-2');
+                }, 2200);
+            }
+
+            function syncProfileUI() {
+                const name = (state.profile.displayName || 'Thành Viên BT').trim() || 'Thành Viên BT';
+                const bio = (state.profile.bio || 'Thành viên cộng đồng BetTanOs Team.').trim();
+                const initial = name.charAt(0).toUpperCase();
+
+                document.getElementById('profile-avatar-letter').textContent = initial;
+                document.getElementById('profile-display-title').textContent = name;
+                document.getElementById('profile-bio-text').textContent = bio;
+                const uidEl = document.getElementById('profile-uid-badge');
+                if (uidEl) {
+                    const uid = state.session && state.session.uid;
+                    const copyBtn = document.getElementById('profile-uid-copy');
+                    if (copyBtn) {
+                        copyBtn.classList.toggle('hidden', !uid);
+                        copyBtn.classList.toggle('flex', !!uid);
+                    }
+                    if (uid) {
+                        uidEl.textContent = 'UID ' + uid;
+                        uidEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-[#22c55e]/10 border border-[#22c55e]/35 text-[#22c55e]';
+                    } else {
+                        uidEl.textContent = 'UID • Chưa hoạt động';
+                        uidEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#060a08] border border-[#16281f] text-emerald-100/60';
+                    }
+                }
+            }
+
+            function setAuthMode(mode) {
+                state.authMode = mode;
+                const loginTab = document.getElementById('tab-login-btn');
+                const regTab = document.getElementById('tab-register-btn');
+                const regGroup = document.getElementById('register-display-group');
+                const submitBtn = document.getElementById('auth-submit-btn');
+                const subtitle = document.getElementById('auth-subtitle');
+                const errorMsg = document.getElementById('auth-error-msg');
+
+                errorMsg.classList.add('hidden');
+                errorMsg.textContent = '';
+
+                if (mode === 'register') {
+                    regTab.className = 'tap-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#22c55e] text-[#060a08]';
+                    loginTab.className = 'tap-btn py-2.5 px-3 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white';
+                    regGroup.classList.remove('hidden');
+                    regGroup.classList.add('flex');
+                    submitBtn.textContent = 'Tạo Tài Khoản & Vào App';
+                    subtitle.textContent = 'Tạo tài khoản thành viên BetTanOs Team mới';
+                } else {
+                    loginTab.className = 'tap-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#22c55e] text-[#060a08]';
+                    regTab.className = 'tap-btn py-2.5 px-3 rounded-xl text-xs font-bold text-emerald-100/75 hover:text-white';
+                    regGroup.classList.add('hidden');
+                    regGroup.classList.remove('flex');
+                    submitBtn.textContent = 'Đăng Nhập';
+                    subtitle.textContent = 'Đăng nhập để tiếp tục vào giao diện';
+                }
+            }
+
+            function setActiveNavTab(tabName) {
+                state.activeTab = tabName;
+                const postsView = document.getElementById('posts-view');
+                if (postsView) {
+                    if (tabName === 'posts') {
+                        postsView.classList.remove('hidden');
+                        postsView.classList.add('flex');
+                        renderPostsFeed();
+                    } else {
+                        postsView.classList.add('hidden');
+                        postsView.classList.remove('flex');
+                    }
+                }
+
+                const homeView = document.getElementById('home-view');
+                if (homeView) {
+                    if (tabName === 'home') {
+                        homeView.classList.remove('hidden');
+                        homeView.classList.add('flex');
+                        updateHomeSpacer();
+                        const hdr = document.getElementById('home-header');
+                        if (hdr) hdr.style.transform = 'translateY(0)';
+                    } else {
+                        homeView.classList.add('hidden');
+                        homeView.classList.remove('flex');
+                    }
+                }
+
+                const messagesView = document.getElementById('messages-view');
+                if (messagesView) {
+                    if (tabName === 'messages') {
+                        messagesView.classList.remove('hidden');
+                        messagesView.classList.add('flex');
+                        renderMessages();
+                    } else {
+                        messagesView.classList.add('hidden');
+                        messagesView.classList.remove('flex');
+                    }
+                }
+
+                const friendsView = document.getElementById('friends-view');
+                if (friendsView) {
+                    if (tabName === 'friends') {
+                        friendsView.classList.remove('hidden');
+                        friendsView.classList.add('flex');
+                        renderFriends();
+                    } else {
+                        friendsView.classList.add('hidden');
+                        friendsView.classList.remove('flex');
+                    }
+                }
+
+                const navButtons = document.querySelectorAll('[data-nav-tab]');
+                navButtons.forEach((btn) => {
+                    if (btn.getAttribute('data-nav-tab') === tabName) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+            }
+
+            /* Vẽ khung minh họa Nether sạch sẽ bằng canvas (không chèn chữ đè ảnh) */
+            function renderNetherIllustrationCanvas(canvas) {
+                if (!canvas) return;
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const width = canvas.parentElement ? canvas.parentElement.clientWidth : 340;
+                const height = 190;
+                canvas.width = Math.max(240, Math.floor(width * dpr));
+                canvas.height = Math.floor(height * dpr);
+
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+                ctx.scale(dpr, dpr);
+
+                // Nền tối sâu Nether
+                const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+                bgGrad.addColorStop(0, '#140b08');
+                bgGrad.addColorStop(0.6, '#26100a');
+                bgGrad.addColorStop(1, '#08130d');
+                ctx.fillStyle = bgGrad;
+                ctx.fillRect(0, 0, width, height);
+
+                // Dòng dung nham phát sáng ở góc
+                ctx.fillStyle = '#ea580c';
+                ctx.beginPath();
+                ctx.moveTo(0, height * 0.68);
+                ctx.quadraticCurveTo(width * 0.25, height * 0.62, width * 0.42, height);
+                ctx.lineTo(0, height);
+                ctx.closePath();
+                ctx.fill();
+
+                // Khối địa hình netherrack
+                ctx.fillStyle = '#3b1510';
+                ctx.fillRect(0, height * 0.72, width, height * 0.28);
+
+                // Điểm nhấn xanh ngọc BetTanOs Team
+                ctx.fillStyle = 'rgba(34, 197, 94, 0.16)';
+                ctx.beginPath();
+                ctx.arc(width * 0.78, height * 0.36, 44, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Nhãn tọa độ góc trên trái
+                ctx.fillStyle = 'rgba(6, 10, 8, 0.72)';
+                ctx.fillRect(12, 12, 148, 42);
+                ctx.fillStyle = '#22c55e';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.fillText('Position 31 -28 01', 20, 28);
+                ctx.fillStyle = '#f0fdf4';
+                ctx.font = '600 10px Inter, sans-serif';
+                ctx.fillText('Day 2 • Nether Mining', 20, 44);
+
+                // Thanh chỉ số dưới đáy
+                ctx.fillStyle = 'rgba(6, 10, 8, 0.78)';
+                ctx.fillRect(12, height - 28, width - 24, 18);
+                ctx.fillStyle = '#22c55e';
+                ctx.font = 'bold 10px Inter, sans-serif';
+                ctx.fillText('BETTANOS TEAM • NETHER EXPEDITION', 20, height - 16);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text || '';
+                return div.innerHTML;
+            }
+
+            /* Bài của mình: khớp tài khoản đăng bài, bài cũ thì khớp theo tên hiển thị */
+            function postIsOwn(post) {
+                if (!state.session) return false;
+                if (post.authorId) return post.authorId === state.session.username;
+                const me = (state.session.displayName || state.profile.displayName || '').trim();
+                return !!me && (post.author || '').trim() === me;
+            }
+
+            function renderPostsFeed() {
+                const listEl = document.getElementById('posts-feed-list');
+                const dateEl = document.getElementById('posts-header-date');
+                if (!listEl) return;
+
+                if (dateEl) {
+                    dateEl.textContent = formatPostDate(new Date());
+                }
+
+                const query = (state.searchQuery || '').trim().toLowerCase();
+                const filtered = state.posts.filter((post) => {
+                    if (!query) return true;
+                    const authorMatch = (post.author || '').toLowerCase().includes(query);
+                    const captionMatch = (post.caption || '').toLowerCase().includes(query);
+                    return authorMatch || captionMatch;
+                });
+
+                listEl.innerHTML = '';
+
+                if (filtered.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="bt-card rounded-3xl p-5 text-center text-xs text-emerald-100/65">
+                            Không tìm thấy bài viết phù hợp.
+                        </div>
+                    `;
+                    return;
+                }
+
+                filtered.forEach((post) => {
+                    if (state.hiddenIds.includes(post.id)) {
+                        const ph = document.createElement('article');
+                        ph.className = 'bt-card-subtle rounded-2xl px-4 py-3 flex items-center justify-between gap-3';
+                        ph.innerHTML = `
+                            <span class="text-xs text-emerald-100/65">Đã ẩn một bài viết</span>
+                            <button type="button" data-post-action="unhide" data-post-id="${escapeHtml(post.id)}"
+                                    class="tap-btn shrink-0 px-3 py-1.5 rounded-xl bg-[#060a08] border border-[#22c55e]/40 text-[11px] font-bold text-[#22c55e]">Hoàn tác</button>`;
+                        listEl.appendChild(ph);
+                        return;
+                    }
+                    const authorName = post.author || 'Hưng Phan';
+                    const initial = authorName.trim().charAt(0).toUpperCase() || 'H';
+                    const rawTime = (post.timeLabel || '').trim();
+                    const postDateText = (!rawTime || rawTime === '<Thời Gian Bài Viết>')
+                        ? formatPostDate(new Date())
+                        : rawTime;
+
+                    const card = document.createElement('article');
+                    card.className = 'bt-card rounded-3xl p-4 flex flex-col gap-3';
+
+                    let mediaHtml = '';
+                    if (post.imageData) {
+                        mediaHtml = `
+                            <div class="rounded-2xl overflow-hidden border border-[#16281f] bg-[#060a08]">
+                                <img src="${post.imageData}"
+                                     alt="Ảnh bài viết của ${escapeHtml(authorName)}"
+                                     class="w-full max-h-64 object-cover">
+                            </div>
+                        `;
+                    } else if (post.mediaType === 'nether-canvas') {
+                        mediaHtml = `
+                            <div class="rounded-2xl overflow-hidden border border-[#16281f] bg-[#060a08]">
+                                <canvas data-nether-canvas="true" class="w-full h-[190px] block"></canvas>
+                            </div>
+                        `;
+                    }
+
+                    const pid = escapeHtml(post.id);
+                    const own = postIsOwn(post);
+                    const reported = state.reports.some((r) => r.postId === post.id);
+                    const isSaved = state.savedIds.includes(post.id);
+                    const itemCls = 'tap-btn w-full text-left px-3 py-2.5 rounded-xl text-xs font-bold hover:bg-[#22c55e]/10';
+                    const topButtons = own ? `
+                                <button type="button" data-post-action="delete" data-post-id="${pid}" class="${itemCls} text-rose-300">
+                                    ${state.confirmDeleteId === post.id ? 'Bấm lần nữa để xác nhận xoá' : 'Xoá bài viết'}
+                                </button>
+                                <button type="button" data-post-action="edit" data-post-id="${pid}" class="${itemCls} text-emerald-50">Chỉnh sửa bài viết</button>
+                    ` : `
+                                <button type="button" data-post-action="hide" data-post-id="${pid}" class="${itemCls} text-emerald-50">Ẩn bài viết</button>
+                                <button type="button" data-post-action="report" data-post-id="${pid}" class="${itemCls} ${reported ? 'text-emerald-100/40' : 'text-rose-300'}">${reported ? 'Đã báo cáo bài viết' : 'Báo cáo bài viết'}</button>
+                    `;
+                    const menuHtml = `
+                        <div class="relative ml-auto shrink-0">
+                            <button type="button" data-post-action="toggle-menu" data-post-id="${pid}"
+                                    aria-label="Tùy chọn bài viết"
+                                    class="tap-btn w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                                <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="currentColor">
+                                    <circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/>
+                                </svg>
+                            </button>
+                            ${state.openMenuId === post.id ? `
+                            <div class="absolute right-0 top-10 z-20 w-56 rounded-2xl p-1.5 flex flex-col gap-0.5 bg-[#0c1410] border border-[#22c55e]/35 shadow-[0_12px_32px_rgba(0,0,0,0.7)]">
+                                ${topButtons}
+                                <button type="button" data-post-action="save" data-post-id="${pid}" class="${itemCls} text-emerald-50">${isSaved ? 'Bỏ lưu bài viết' : 'Lưu bài viết'}</button>
+                                <button type="button" data-post-action="share" data-post-id="${pid}" class="${itemCls} text-emerald-50">Chia sẻ bài viết</button>
+                            </div>` : ''}
+                        </div>
+                    `;
+
+                    const captionHtml = state.editingId === post.id ? `
+                        <div class="flex flex-col gap-2">
+                            <textarea data-edit-box="${pid}" rows="3" maxlength="300"
+                                      class="w-full rounded-xl bg-[#060a08] border border-[#22c55e]/50 focus:outline-none px-3 py-2.5 text-xs sm:text-sm text-white resize-none">${escapeHtml(post.caption)}</textarea>
+                            <div class="flex justify-end gap-2">
+                                <button type="button" data-post-action="cancel-edit" data-post-id="${pid}" class="tap-btn px-3 py-2 rounded-xl bg-[#060a08] border border-[#16281f] text-xs font-semibold text-emerald-100/75">Hủy</button>
+                                <button type="button" data-post-action="save-edit" data-post-id="${pid}" class="tap-btn px-4 py-2 rounded-xl bg-[#22c55e] text-[#060a08] text-xs font-extrabold">Lưu</button>
+                            </div>
+                        </div>
+                    ` : `
+                        <p class="text-xs sm:text-sm text-emerald-50/90 leading-relaxed break-words">${escapeHtml(post.caption)}</p>
+                    `;
+
+                    card.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] font-extrabold text-sm flex items-center justify-center shrink-0">
+                                ${escapeHtml(initial)}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-sm font-extrabold text-white truncate">${escapeHtml(authorName)}</div>
+                                <div class="text-[11px] text-emerald-100/65 truncate">Ngày đăng: ${escapeHtml(postDateText)}</div>
+                            </div>
+                            ${menuHtml}
+                        </div>
+                        ${mediaHtml}
+                        ${captionHtml}
+                    `;
+
+                    listEl.appendChild(card);
+                });
+
+                listEl.querySelectorAll('[data-nether-canvas="true"]').forEach((canvas) => {
+                    renderNetherIllustrationCanvas(canvas);
+                });
+            }
+
+            function handleCreatePost(event) {
+                if (event) {
+                    event.preventDefault();
+                }
+                const contentInput = document.getElementById('post-content-input');
+                const caption = (contentInput.value || '').trim();
+
+                if (!caption && !state.draftImageData) {
+                    showToast('Vui lòng nhập nội dung hoặc chọn ảnh');
+                    return;
+                }
+
+                const activeName = (state.session && state.session.displayName)
+                    ? state.session.displayName
+                    : (state.profile.displayName || 'Hưng Phan');
+
+                const newPost = {
+                    id: 'post-' + Date.now(),
+                    author: activeName,
+                    authorId: state.session ? state.session.username : '',
+                    timeLabel: formatPostDate(new Date()),
+                    caption: caption || 'Đã chia sẻ một hình ảnh mới.',
+                    mediaType: state.draftImageData ? 'image' : 'none',
+                    imageData: state.draftImageData || ''
+                };
+
+                state.posts.unshift(newPost);
+                const saved = writeJSON(STORAGE_KEYS.POSTS, state.posts);
+
+                contentInput.value = '';
+                state.draftImageData = '';
+                document.getElementById('post-image-file-input').value = '';
+                document.getElementById('post-image-preview-img').src = '';
+                document.getElementById('post-image-preview-wrap').classList.add('hidden');
+
+                renderPostsFeed();
+                showToast(saved ? 'Đã đăng bài viết' : 'Đã đăng nhưng không lưu được (ảnh quá nặng)');
+            }
+
+            function renderFriends() {
+                const listEl = document.getElementById('friends-list');
+                const countEl = document.getElementById('friends-count');
+                if (!listEl) return;
+                if (countEl) countEl.textContent = state.friends.length + ' người';
+
+                if (state.friends.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="bt-card rounded-3xl p-5 text-center text-xs text-emerald-100/65">
+                            Chưa có bạn bè nào. Hãy thêm bạn đầu tiên ở trên.
+                        </div>
+                    `;
+                    return;
+                }
+
+                listEl.innerHTML = '';
+                state.friends.forEach((name, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'bt-card rounded-2xl px-3.5 py-2.5 flex items-center gap-3';
+                    row.innerHTML = `
+                        <div class="w-10 h-10 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] font-extrabold text-sm flex items-center justify-center shrink-0">
+                            ${escapeHtml(name.charAt(0).toUpperCase())}
+                        </div>
+                        <div class="flex-1 min-w-0 text-sm font-bold text-white truncate">${escapeHtml(name)}</div>
+                        <button type="button" data-friend-remove="${i}"
+                                class="tap-btn shrink-0 px-3 py-1.5 rounded-xl bg-rose-950/60 border border-rose-500/45 text-[11px] font-bold text-rose-300">
+                            Xoá
+                        </button>
+                    `;
+                    listEl.appendChild(row);
+                });
+            }
+
+            function handleAddFriend(event) {
+                if (event) event.preventDefault();
+                const input = document.getElementById('friend-name-input');
+                const name = (input.value || '').trim();
+                if (!name) {
+                    showToast('Vui lòng nhập tên bạn bè');
+                    return;
+                }
+                if (state.friends.some((n) => n.toLowerCase() === name.toLowerCase())) {
+                    showToast('Bạn bè này đã có trong danh sách');
+                    return;
+                }
+                state.friends.unshift(name);
+                writeJSON(STORAGE_KEYS.FRIENDS, state.friends);
+                input.value = '';
+                renderFriends();
+                showToast('Đã thêm bạn bè');
+            }
+
+            /* Chừa chỗ phía trên cho thanh đầu trang cố định */
+            function updateHomeSpacer() {
+                const header = document.getElementById('home-header');
+                const view = document.getElementById('home-view');
+                if (!header || !view) return;
+                view.style.paddingTop = Math.max(0, header.offsetHeight - 4) + 'px';
+            }
+
+            function initHome() {
+                const header = document.getElementById('home-header');
+                const searchBtn = document.getElementById('home-search-btn');
+                const menuBtn = document.getElementById('home-menu-btn');
+                const menu = document.getElementById('home-menu');
+                const searchWrap = document.getElementById('home-search-wrap');
+                const searchInput = document.getElementById('home-search-input');
+                if (!header) return;
+
+                const closeMenu = () => {
+                    menu.classList.add('hidden');
+                    menu.classList.remove('flex');
+                };
+
+                /* Lướt xuống: ẩn thanh đầu trang; lướt ngược lên: hiện lại */
+                let lastY = window.scrollY || 0;
+                window.addEventListener('scroll', () => {
+                    if (state.activeTab !== 'home') return;
+                    const y = window.scrollY || 0;
+                    const searchOpen = !searchWrap.classList.contains('hidden');
+                    if (y > lastY + 8 && y > 70 && !searchOpen) {
+                        header.style.transform = 'translateY(-100%)';
+                        closeMenu();
+                    } else if (y < lastY - 8 || y <= 10) {
+                        header.style.transform = 'translateY(0)';
+                    }
+                    lastY = y;
+                }, { passive: true });
+
+                window.addEventListener('resize', updateHomeSpacer);
+
+                searchBtn.addEventListener('click', () => {
+                    const opening = searchWrap.classList.contains('hidden');
+                    searchWrap.classList.toggle('hidden', !opening);
+                    closeMenu();
+                    if (opening) {
+                        searchInput.focus();
+                    } else {
+                        searchInput.value = '';
+                        filterHome('');
+                    }
+                    updateHomeSpacer();
+                });
+
+                menuBtn.addEventListener('click', () => {
+                    const opening = menu.classList.contains('hidden');
+                    menu.classList.toggle('hidden', !opening);
+                    menu.classList.toggle('flex', opening);
+                });
+
+                menu.addEventListener('click', (e) => {
+                    const item = e.target.closest('[data-home-menu]');
+                    if (!item) return;
+                    closeMenu();
+                    if (item.getAttribute('data-home-menu') === 'refresh') {
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        showToast('Đã làm mới trang chủ');
+                    } else {
+                        showToast('BetTan Supreme • BetTanOs Team');
+                    }
+                });
+
+                document.addEventListener('click', (e) => {
+                    if (!e.target.closest('#home-menu') && !e.target.closest('#home-menu-btn')) {
+                        closeMenu();
+                    }
+                });
+
+                function filterHome(query) {
+                    const q = (query || '').trim().toLowerCase();
+                    let visible = 0;
+                    document.querySelectorAll('[data-home-section]').forEach((el) => {
+                        const text = ((el.getAttribute('data-keywords') || '') + ' ' + el.textContent).toLowerCase();
+                        const match = !q || text.includes(q);
+                        el.classList.toggle('hidden', !match);
+                        if (match) visible += 1;
+                    });
+                    document.getElementById('home-no-result').classList.toggle('hidden', visible > 0);
+                }
+                searchInput.addEventListener('input', (e) => filterHome(e.target.value));
+
+                document.getElementById('home-video-play').addEventListener('click', () => {
+                    showToast('Video đang được cập nhật');
+                });
+
+                document.querySelectorAll('[data-home-go]').forEach((el) => {
+                    el.addEventListener('click', () => setActiveNavTab(el.getAttribute('data-home-go')));
+                });
+
+                updateHomeSpacer();
+            }
+
+            const TAB_ORDER = {
+                a: ['home', 'grid', 'posts', 'profile'],
+                b: ['friends', 'people', 'messages', 'menu']
+            };
+            const TAB_VIEW_IDS = {
+                home: 'home-view',
+                friends: 'friends-view',
+                messages: 'messages-view',
+                posts: 'posts-view',
+                profile: 'profile-screen'
+            };
+
+            /* Chuyển tab kèm hiệu ứng trượt; dir: 1 = từ phải sang, -1 = từ trái sang */
+            function goToTab(tab, dir) {
+                const order = TAB_ORDER[state.navSet] || [];
+                const from = order.indexOf(state.activeTab);
+                const to = order.indexOf(tab);
+                if (typeof dir !== 'number') {
+                    dir = from >= 0 && to >= 0 && to < from ? -1 : 1;
+                }
+                if (tab === state.activeTab) return;
+
+                if (tab === 'profile') {
+                    openProfileScreen();
+                } else {
+                    document.getElementById('profile-screen').classList.add('hidden');
+                    setActiveNavTab(tab);
+                }
+
+                const view = document.getElementById(TAB_VIEW_IDS[tab] || '');
+                if (view) {
+                    view.classList.remove('page-from-left', 'page-from-right');
+                    void view.offsetWidth;
+                    view.classList.add(dir > 0 ? 'page-from-right' : 'page-from-left');
+                    setTimeout(() => view.classList.remove('page-from-left', 'page-from-right'), 360);
+                }
+                window.scrollTo(0, 0);
+            }
+
+            /* Vuốt ngang để qua lại giữa các tab trong bộ nút hiện tại */
+            function initSwipe() {
+                let sx = 0, sy = 0, st = 0, tracking = false;
+
+                document.addEventListener('touchstart', (e) => {
+                    const t = e.touches[0];
+                    const authVisible = !document.getElementById('auth-screen').classList.contains('auth-hidden')
+                        && document.getElementById('auth-screen').style.display !== 'none';
+                    const blocked = e.touches.length !== 1 || authVisible || state.navAnimating
+                        || (e.target.closest && e.target.closest('input, textarea, select, canvas, [data-no-swipe]'));
+                    tracking = !blocked;
+                    sx = t.clientX; sy = t.clientY; st = Date.now();
+                }, { passive: true });
+
+                document.addEventListener('touchend', (e) => {
+                    if (!tracking) return;
+                    tracking = false;
+                    const t = e.changedTouches[0];
+                    const dx = t.clientX - sx;
+                    const dy = t.clientY - sy;
+                    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.6 || Date.now() - st > 700) return;
+
+                    const order = TAB_ORDER[state.navSet] || [];
+                    const idx = order.indexOf(state.activeTab);
+                    if (idx < 0) return;
+                    const next = idx + (dx < 0 ? 1 : -1);
+                    if (next < 0 || next >= order.length) return;
+                    goToTab(order[next], dx < 0 ? 1 : -1);
+                }, { passive: true });
+            }
+
+            /* Kéo ngón tay trên thanh dưới, thả tay ở nút nào thì chọn nút đó */
+            function initNavDrag() {
+                const nav = document.getElementById('bottom-nav');
+                if (!nav) return;
+                let startX = 0, dragging = false, hovered = null, lastDragAt = 0;
+
+                const visibleButtons = () => {
+                    const set = state.navSet === 'a' ? 'nav-set-a' : 'nav-set-b';
+                    return Array.from(document.getElementById(set).querySelectorAll('button'));
+                };
+
+                const pickByX = (x) => {
+                    const btns = visibleButtons();
+                    if (!btns.length) return null;
+                    for (const b of btns) {
+                        const r = b.getBoundingClientRect();
+                        if (x >= r.left && x <= r.right) return b;
+                    }
+                    const first = btns[0].getBoundingClientRect();
+                    return x < first.left ? btns[0] : btns[btns.length - 1];
+                };
+
+                const setHover = (btn) => {
+                    if (hovered === btn) return;
+                    if (hovered) hovered.classList.remove('drag-hover');
+                    hovered = btn;
+                    if (hovered) {
+                        hovered.classList.add('drag-hover');
+                        if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_e) {} }
+                    }
+                };
+
+                const clear = () => {
+                    dragging = false;
+                    nav.classList.remove('dragging');
+                    setHover(null);
+                };
+
+                nav.addEventListener('touchstart', (e) => {
+                    if (e.touches.length !== 1 || state.navAnimating) return;
+                    startX = e.touches[0].clientX;
+                    dragging = false;
+                }, { passive: true });
+
+                nav.addEventListener('touchmove', (e) => {
+                    if (e.touches.length !== 1 || state.navAnimating) return;
+                    const x = e.touches[0].clientX;
+                    if (!dragging && Math.abs(x - startX) > 10) {
+                        dragging = true;
+                        nav.classList.add('dragging');
+                    }
+                    if (dragging) setHover(pickByX(x));
+                }, { passive: true });
+
+                nav.addEventListener('touchend', (e) => {
+                    if (!dragging) return;
+                    const target = hovered;
+                    clear();
+                    lastDragAt = Date.now();
+                    if (!target) return;
+                    if (target.hasAttribute('data-nav-switch')) {
+                        setNavSet(state.navSet === 'a' ? 'b' : 'a');
+                    } else {
+                        const tab = target.getAttribute('data-nav-tab');
+                        if (tab) goToTab(tab);
+                    }
+                }, { passive: true });
+
+                nav.addEventListener('touchcancel', clear, { passive: true });
+
+                /* Chặn click giả sinh ra ngay sau khi kéo */
+                nav.addEventListener('click', (e) => {
+                    if (Date.now() - lastDragAt < 400) {
+                        e.stopPropagation();
+                        e.preventDefault();
+                    }
+                }, true);
+            }
+
+            /* =================== BETTAN MESSENGER (lưu trên máy) =================== */
+            const msg = {
+                fav: [], muted: [], notes: {}, msgs: {}, groups: [], servers: [], bubbles: [], bt2f: {},
+                strikes: {}, guestStrikes: {}, bannedBorrowers: [], sendAs: 'owner',
+                items: [], sheetIdx: -1, chatKey: null, chatTitle: '', query: ''
+            };
+
+            function saveMsg() {
+                writeJSON(STORAGE_KEYS.MESSENGER, {
+                    fav: msg.fav, muted: msg.muted, notes: msg.notes, msgs: msg.msgs,
+                    groups: msg.groups, servers: msg.servers, bubbles: msg.bubbles, bt2f: msg.bt2f,
+                    strikes: msg.strikes, guestStrikes: msg.guestStrikes, bannedBorrowers: msg.bannedBorrowers
+                });
+            }
+
+            function loadMsg() {
+                const d = readJSON(STORAGE_KEYS.MESSENGER, null);
+                if (!d || typeof d !== 'object') return;
+                msg.fav = Array.isArray(d.fav) ? d.fav : [];
+                msg.muted = Array.isArray(d.muted) ? d.muted : [];
+                msg.notes = d.notes && typeof d.notes === 'object' ? d.notes : {};
+                msg.msgs = d.msgs && typeof d.msgs === 'object' ? d.msgs : {};
+                msg.groups = Array.isArray(d.groups) ? d.groups : [];
+                msg.servers = Array.isArray(d.servers) ? d.servers : [];
+                msg.bubbles = Array.isArray(d.bubbles) ? d.bubbles : [];
+                msg.bt2f = d.bt2f && typeof d.bt2f === 'object' ? d.bt2f : {};
+                msg.strikes = d.strikes && typeof d.strikes === 'object' ? d.strikes : {};
+                msg.guestStrikes = d.guestStrikes && typeof d.guestStrikes === 'object' ? d.guestStrikes : {};
+                msg.bannedBorrowers = Array.isArray(d.bannedBorrowers) ? d.bannedBorrowers : [];
+                /* Liên kết BT2F cũ (chỉ có mã, chưa gắn ID người mượn) không còn hợp lệ */
+                Object.keys(msg.bt2f).forEach((k) => {
+                    const v = msg.bt2f[k];
+                    if (!v || typeof v !== 'object' || !v.borrowerId) delete msg.bt2f[k];
+                });
+            }
+
+            /* Icon dạng đường nét, không dùng emoji */
+            function msgIcon(paths, cls, fill) {
+                return '<svg class="' + (cls || 'w-5 h-5') + ' pointer-events-none" viewBox="0 0 24 24" fill="' + (fill || 'none') + '" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + paths + '</svg>';
+            }
+            const MSG_PATHS = {
+                bubble: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7A8.4 8.4 0 1 1 21 11.5Z"/>',
+                bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/>',
+                bellOff: '<path d="M13.7 21a2 2 0 0 1-3.4 0"/><path d="M18.6 13A17.9 17.9 0 0 1 18 8a6 6 0 0 0-11.7-1.7M6 8c0 7-3 9-3 9h14"/><path d="M2 2l20 20"/>',
+                group: '<path d="M15 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><path d="M19 8v6M16 11h6"/>',
+                star: '<path d="m12 2 3.1 6.6 6.9.7-5 4.7 1.2 7-6.2-3.2L5.8 21 7 14 2 9.3l6.9-.7L12 2Z"/>',
+                link: '<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>',
+                phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M12 8v6M9 11h6"/>',
+                note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>'
+            };
+
+            const MAX_STRIKES = 3;
+            const LOCK_MS = 24 * 60 * 60 * 1000;
+
+            /* Chỉ tài khoản đăng ký/đăng nhập mới dùng BT2F (Vào nhanh thì không) */
+            function isAccountUser() {
+                return !!(state.session && state.session.username && state.session.username !== 'quick_member');
+            }
+
+            function ownerRecord() {
+                const u = state.session.username;
+                if (!msg.strikes[u]) msg.strikes[u] = { n: 0, lockedUntil: 0 };
+                return msg.strikes[u];
+            }
+
+            const BAD_PHRASES = ['mẹ mày', 'con chó', 'thằng chó', 'đồ chó', 'óc chó', 'súc vật', 'khốn nạn', 'con đĩ', 'fuck', 'shit', 'bitch'];
+            const BAD_TOKENS = ['địt', 'đụ', 'lồn', 'cặc', 'buồi', 'đĩ', 'đm', 'dm', 'đmm', 'dmm', 'đcm', 'dcm', 'đkm', 'dkm', 'vcl', 'vkl', 'vl', 'cmm', 'clm', 'clgt'];
+
+            function hasProfanity(text) {
+                const low = (text || '').toLowerCase().normalize('NFC');
+                if (BAD_PHRASES.some((p) => low.includes(p))) return true;
+                const tokens = low.split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+                return tokens.some((t) => BAD_TOKENS.includes(t));
+            }
+
+            function msgInitial(name) {
+                return escapeHtml(((name || '?').trim().charAt(0) || '?').toUpperCase());
+            }
+
+            function msgLast(key) {
+                const list = msg.msgs[key];
+                return Array.isArray(list) && list.length ? list[list.length - 1] : null;
+            }
+
+            function msgItems() {
+                const items = [];
+                state.friends.forEach((n) => items.push({ key: 'u:' + n, title: n, type: 'user' }));
+                msg.groups.forEach((g) => items.push({ key: 'g:' + g.id, title: g.name, type: 'group', members: g.members || [] }));
+                items.forEach((it, i) => { it.order = i; });
+                items.sort((a, b) => {
+                    const fa = msg.fav.includes(a.key) ? 1 : 0;
+                    const fb = msg.fav.includes(b.key) ? 1 : 0;
+                    if (fa !== fb) return fb - fa;
+                    const ta = (msgLast(a.key) || {}).t || 0;
+                    const tb = (msgLast(b.key) || {}).t || 0;
+                    if (ta !== tb) return tb - ta;
+                    return a.order - b.order;
+                });
+                return items;
+            }
+
+            function msgTime(t) {
+                const d = new Date(t);
+                return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            }
+
+            function renderMessages() {
+                const listEl = document.getElementById('msg-list');
+                const srvEl = document.getElementById('msg-servers');
+                if (!listEl) return;
+
+                /* Thanh server kiểu Discord */
+                if (msg.servers.length) {
+                    srvEl.classList.remove('hidden');
+                    srvEl.classList.add('flex');
+                    srvEl.innerHTML = msg.servers.map((sv, i) => `
+                        <button type="button" data-server="${i}" title="${escapeHtml(sv.name)}"
+                                class="tap-btn shrink-0 w-12 h-12 rounded-2xl bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] font-extrabold text-base flex items-center justify-center">
+                            ${msgInitial(sv.name)}
+                        </button>`).join('');
+                } else {
+                    srvEl.classList.add('hidden');
+                    srvEl.classList.remove('flex');
+                    srvEl.innerHTML = '';
+                }
+
+                const q = msg.query.trim().toLowerCase();
+                msg.items = msgItems().filter((it) => !q || it.title.toLowerCase().includes(q));
+
+                if (msg.items.length === 0) {
+                    listEl.innerHTML = `
+                        <div class="bt-card rounded-3xl p-5 text-center text-xs text-emerald-100/65 flex flex-col items-center gap-3">
+                            <span>${q ? 'Không tìm thấy cuộc trò chuyện phù hợp.' : 'Chưa có cuộc trò chuyện nào. Thêm bạn ở tab Bạn Bè hoặc tạo nhóm mới.'}</span>
+                            ${q ? '' : '<button type="button" data-msg-go="friends" class="tap-btn px-4 py-2 rounded-xl bg-[#22c55e] text-[#060a08] text-xs font-extrabold">Đến tab Bạn Bè</button>'}
+                        </div>`;
+                    return;
+                }
+
+                listEl.innerHTML = msg.items.map((it, i) => {
+                    const last = msgLast(it.key);
+                    const fav = msg.fav.includes(it.key);
+                    const muted = msg.muted.includes(it.key);
+                    const linked = !!msg.bt2f[it.key];
+                    const preview = last ? ((last.from === 'me' ? 'Bạn: ' : '') + last.text) : (it.type === 'group' ? (it.members.length + ' thành viên') : 'Chưa có tin nhắn');
+                    return `
+                    <div data-open-chat="${i}" class="bt-card rounded-2xl px-3 py-2.5 flex items-center gap-3 cursor-pointer">
+                        <div class="relative shrink-0">
+                            <div class="w-12 h-12 ${it.type === 'group' ? 'rounded-2xl' : 'rounded-full'} bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] font-extrabold text-base flex items-center justify-center">${msgInitial(it.title)}</div>
+                            ${fav ? '<span class="absolute -top-1.5 -right-1.5 text-yellow-400">' + msgIcon(MSG_PATHS.star, 'w-4 h-4', 'currentColor') + '</span>' : ''}
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(it.title)}</span>
+                                ${muted ? '<span class="text-emerald-100/50 shrink-0">' + msgIcon(MSG_PATHS.bellOff, 'w-3.5 h-3.5') + '</span>' : ''}
+                                ${linked ? '<span class="px-1.5 py-px rounded-full text-[9px] font-extrabold bg-[#22c55e]/15 border border-[#22c55e]/40 text-[#22c55e] shrink-0">BT2F</span>' : ''}
+                            </div>
+                            <div class="text-[12px] text-emerald-100/60 truncate">${escapeHtml(preview)}</div>
+                            ${msg.notes[it.key] ? '<div class="text-[11px] text-[#22c55e]/80 truncate flex items-center gap-1">' + msgIcon(MSG_PATHS.note, 'w-3 h-3 shrink-0') + '<span class="truncate">' + escapeHtml(msg.notes[it.key]) + '</span></div>' : ''}
+                        </div>
+                        <button type="button" data-open-sheet="${i}" aria-label="Tùy chọn"
+                                class="tap-btn shrink-0 w-9 h-9 rounded-xl flex items-center justify-center text-emerald-100/80 hover:bg-[#22c55e]/10">
+                            <svg class="w-5 h-5 pointer-events-none" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+                        </button>
+                    </div>`;
+                }).join('');
+            }
+
+            /* ---------- Hộp thoại dùng chung ---------- */
+            function openModal(title, bodyHtml, actions) {
+                const modal = document.getElementById('msg-modal');
+                document.getElementById('msg-modal-title').textContent = title;
+                document.getElementById('msg-modal-body').innerHTML = bodyHtml;
+                const actEl = document.getElementById('msg-modal-actions');
+                actEl.innerHTML = '';
+                actions.forEach((a) => {
+                    const b = document.createElement('button');
+                    b.type = 'button';
+                    b.textContent = a.label;
+                    b.className = a.primary
+                        ? 'tap-btn px-4 py-2 rounded-xl bg-[#22c55e] text-[#060a08] text-xs font-extrabold'
+                        : 'tap-btn px-3 py-2 rounded-xl bg-[#060a08] border border-[#16281f] text-xs font-semibold text-emerald-100/75';
+                    b.addEventListener('click', () => a.onClick());
+                    actEl.appendChild(b);
+                });
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            function closeModal() {
+                const modal = document.getElementById('msg-modal');
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+
+            const INPUT_CLS = 'w-full rounded-xl bg-[#060a08] border border-[#16281f] focus:border-[#22c55e] focus:outline-none px-3 py-2.5 text-sm text-white placeholder-emerald-100/35';
+
+            /* ---------- Tạo nhóm ---------- */
+            function openCreateGroup(preselectName) {
+                const names = state.friends.slice();
+                const rows = names.length
+                    ? names.map((n, i) => `
+                        <label class="flex items-center gap-3 px-3 py-2 rounded-xl bt-card-subtle cursor-pointer">
+                            <input type="checkbox" data-gm="${i}" ${n === preselectName ? 'checked' : ''} class="w-4 h-4 accent-[#22c55e]">
+                            <span class="text-sm font-bold text-white truncate">${escapeHtml(n)}</span>
+                        </label>`).join('')
+                    : '<div class="text-xs text-emerald-100/60">Chưa có bạn bè nào. Hãy thêm bạn ở tab Bạn Bè trước.</div>';
+                openModal('Tạo nhóm mới', `
+                    <input id="group-name-input" type="text" maxlength="40" placeholder="Tên nhóm..." class="${INPUT_CLS}">
+                    <div class="text-[11px] font-semibold text-emerald-100/70">Chọn thành viên</div>
+                    <div class="flex flex-col gap-1.5 max-h-56 overflow-y-auto">${rows}</div>`,
+                [
+                    { label: 'Hủy', onClick: closeModal },
+                    { label: 'Tạo nhóm', primary: true, onClick: () => {
+                        const picked = [];
+                        document.querySelectorAll('[data-gm]').forEach((c) => {
+                            if (c.checked) picked.push(names[Number(c.getAttribute('data-gm'))]);
+                        });
+                        if (picked.length === 0) { showToast('Hãy chọn ít nhất một thành viên'); return; }
+                        const typed = document.getElementById('group-name-input').value.trim();
+                        const name = typed || picked.slice(0, 3).join(', ');
+                        msg.groups.unshift({ id: 'g' + Date.now(), name: name, members: picked });
+                        saveMsg();
+                        closeModal();
+                        renderMessages();
+                        showToast('Đã tạo nhóm ' + name);
+                    } }
+                ]);
+            }
+
+            /* ---------- Tạo server kiểu Discord ---------- */
+            function openCreateServer() {
+                openModal('Tạo server mới', `
+                    <input id="server-name-input" type="text" maxlength="40" placeholder="Tên server..." class="${INPUT_CLS}">
+                    <div class="text-[11px] text-emerald-100/60">Server mới có sẵn hai kênh: chung và thông báo.</div>`,
+                [
+                    { label: 'Hủy', onClick: closeModal },
+                    { label: 'Tạo server', primary: true, onClick: () => {
+                        const name = document.getElementById('server-name-input').value.trim();
+                        if (!name) { showToast('Vui lòng nhập tên server'); return; }
+                        msg.servers.push({ id: 's' + Date.now(), name: name, channels: ['chung', 'thông báo'] });
+                        saveMsg();
+                        closeModal();
+                        renderMessages();
+                        showToast('Đã tạo server ' + name);
+                    } }
+                ]);
+            }
+
+            function openServer(i) {
+                const sv = msg.servers[i];
+                if (!sv) return;
+                openModal(sv.name, `
+                    <div class="flex flex-col gap-1.5">
+                        ${sv.channels.map((c, ci) => `
+                            <button type="button" data-channel="${ci}" class="tap-btn w-full text-left px-3.5 py-2.5 rounded-xl bt-card-subtle text-sm font-bold text-white">${escapeHtml(c)}</button>`).join('')}
+                    </div>`,
+                [
+                    { label: 'Xoá server', onClick: () => {
+                        msg.servers.splice(i, 1);
+                        saveMsg();
+                        closeModal();
+                        renderMessages();
+                        showToast('Đã xoá server');
+                    } },
+                    { label: 'Đóng', primary: true, onClick: closeModal }
+                ]);
+                document.querySelectorAll('[data-channel]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const ch = sv.channels[Number(btn.getAttribute('data-channel'))];
+                        closeModal();
+                        openChat('s:' + sv.id + ':' + ch, sv.name + ' • ' + ch, 'Kênh của server');
+                    });
+                });
+            }
+
+            /* ---------- Màn hình chat ---------- */
+            function renderChatMessages() {
+                const box = document.getElementById('chat-messages');
+                const list = msg.msgs[msg.chatKey] || [];
+                if (!list.length) {
+                    box.innerHTML = '<div class="m-auto text-xs text-emerald-100/50 text-center">Chưa có tin nhắn. Hãy gửi lời chào đầu tiên.</div>';
+                    return;
+                }
+                box.innerHTML = list.map((m) => {
+                    const me = m.from === 'me';
+                    return `
+                    <div class="flex ${me ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[78%] px-3.5 py-2 rounded-2xl text-sm break-words ${me ? 'bg-[#22c55e] text-[#060a08] rounded-br-md' : 'bg-[#0c1410] border border-[#16281f] text-white rounded-bl-md'}">
+                            ${m.via === 'guest' ? '<div class="text-[10px] font-extrabold opacity-70 mb-0.5">Người mượn' + (m.by ? ' @' + escapeHtml(m.by) : '') + ' • BT2F</div>' : ''}${escapeHtml(m.text)}
+                            <div class="text-[10px] opacity-60 mt-0.5">${msgTime(m.t)}</div>
+                        </div>
+                    </div>`;
+                }).join('');
+                box.scrollTop = box.scrollHeight;
+            }
+
+            function updateChatNote() {
+                const el = document.getElementById('chat-note');
+                const note = msg.notes[msg.chatKey];
+                if (note) {
+                    el.innerHTML = '<span class="inline-flex items-center gap-1.5">' + msgIcon(MSG_PATHS.note, 'w-3.5 h-3.5 shrink-0 text-[#22c55e]') + '<span>Ghi chú: ' + escapeHtml(note) + '</span></span>';
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            }
+
+            function openChat(key, title, sub) {
+                msg.chatKey = key;
+                msg.chatTitle = title;
+                document.getElementById('chat-title').textContent = title;
+                document.getElementById('chat-sub').textContent = sub || 'Tin nhắn lưu trên máy này';
+                document.getElementById('chat-avatar').textContent = (title.trim().charAt(0) || '?').toUpperCase();
+                const screen = document.getElementById('chat-screen');
+                screen.classList.remove('hidden');
+                screen.classList.add('flex');
+                msg.sendAs = 'owner';
+                updateChatNote();
+                updateBT2FBar();
+                renderChatMessages();
+            }
+
+            function updateBT2FBar() {
+                const bar = document.getElementById('chat-bt2f-bar');
+                const active = !!(msg.chatKey && msg.bt2f[msg.chatKey] && isAccountUser());
+                bar.classList.toggle('hidden', !active);
+                bar.classList.toggle('flex', active);
+                if (!active) { msg.sendAs = 'owner'; return; }
+                const gbtn = bar.querySelector('[data-send-as="guest"]');
+                gbtn.textContent = 'Người mượn @' + msg.bt2f[msg.chatKey].borrowerId;
+                gbtn.classList.add('max-w-[45%]', 'truncate');
+                bar.querySelectorAll('[data-send-as]').forEach((b) => {
+                    const on = b.getAttribute('data-send-as') === msg.sendAs;
+                    b.className = 'tap-btn px-3 py-1.5 rounded-xl border text-[11px] font-bold truncate ' + (on
+                        ? 'bg-[#22c55e]/15 border-[#22c55e]/60 text-[#22c55e]'
+                        : 'bg-[#060a08] border-[#16281f] text-emerald-100/70');
+                });
+            }
+
+            function closeChat() {
+                const screen = document.getElementById('chat-screen');
+                screen.classList.add('hidden');
+                screen.classList.remove('flex');
+                msg.chatKey = null;
+                renderMessages();
+            }
+
+            function handleChatSend(event) {
+                if (event) event.preventDefault();
+                const input = document.getElementById('chat-input');
+                const text = (input.value || '').trim();
+                if (!text || !msg.chatKey) return;
+                if (!Array.isArray(msg.msgs[msg.chatKey])) msg.msgs[msg.chatKey] = [];
+
+                /* Chat có liên kết BT2F: ai nhắn tục thì người đó bị cảnh cáo, người kia không bị ảnh hưởng */
+                const link = msg.bt2f[msg.chatKey];
+                const linked = !!(link && isAccountUser());
+                const asGuest = linked && msg.sendAs === 'guest';
+                if (linked) {
+                    if (!asGuest) {
+                        const rec = ownerRecord();
+                        if (rec.lockedUntil > Date.now()) {
+                            showToast('Tài khoản của bạn bị khóa gửi tin trong chat BT2F đến ' + msgTime(rec.lockedUntil) + ' ngày ' + formatPostDate(new Date(rec.lockedUntil)));
+                            return;
+                        }
+                        if (hasProfanity(text)) {
+                            rec.n += 1;
+                            if (rec.n >= MAX_STRIKES) {
+                                rec.lockedUntil = Date.now() + LOCK_MS;
+                                rec.n = 0;
+                                showToast('Tin nhắn tục hoặc phản cảm. Tài khoản của bạn bị khóa gửi tin trong chat BT2F 24 giờ');
+                            } else {
+                                showToast('Tin nhắn có từ tục hoặc phản cảm. Cảnh cáo tài khoản của bạn ' + rec.n + '/' + MAX_STRIKES);
+                            }
+                            saveMsg();
+                            return;
+                        }
+                    } else if (hasProfanity(text)) {
+                        const bid = link.borrowerId;
+                        msg.guestStrikes[bid] = (msg.guestStrikes[bid] || 0) + 1;
+                        if (msg.guestStrikes[bid] >= MAX_STRIKES) {
+                            delete msg.guestStrikes[bid];
+                            if (!msg.bannedBorrowers.includes(bid)) msg.bannedBorrowers.push(bid);
+                            Object.keys(msg.bt2f).forEach((k) => { if (msg.bt2f[k].borrowerId === bid) delete msg.bt2f[k]; });
+                            msg.sendAs = 'owner';
+                            showToast('ID @' + bid + ' nhắn tục quá ' + MAX_STRIKES + ' lần và bị cấm mượn tài khoản. Tài khoản của bạn không bị ảnh hưởng');
+                            updateBT2FBar();
+                            renderMessages();
+                        } else {
+                            showToast('ID @' + bid + ' nhắn tục hoặc phản cảm. Cảnh cáo ' + msg.guestStrikes[bid] + '/' + MAX_STRIKES + ', tài khoản của bạn không bị ảnh hưởng');
+                        }
+                        saveMsg();
+                        return;
+                    }
+                }
+
+                msg.msgs[msg.chatKey].push({ from: 'me', text: text, t: Date.now(), via: asGuest ? 'guest' : 'owner', by: asGuest ? link.borrowerId : '' });
+                saveMsg();
+                input.value = '';
+                renderChatMessages();
+            }
+
+            /* ---------- Bóng chat ---------- */
+            function renderBubbles() {
+                const wrap = document.getElementById('chat-bubbles');
+                if (!wrap) return;
+                wrap.innerHTML = msg.bubbles.map((b, i) => `
+                    <div class="relative pointer-events-auto">
+                        <button type="button" data-bubble-open="${i}" aria-label="Mở chat ${escapeHtml(b.title)}"
+                                class="tap-btn w-12 h-12 rounded-full bg-[#0c1410] border-2 border-[#22c55e] text-[#22c55e] font-extrabold text-base flex items-center justify-center shadow-[0_8px_22px_rgba(0,0,0,0.6)]">
+                            ${msgInitial(b.title)}
+                        </button>
+                        <button type="button" data-bubble-close="${i}" aria-label="Đóng bóng chat"
+                                class="absolute -top-1 -left-1 w-5 h-5 rounded-full bg-[#060a08] border border-[#22c55e]/50 text-[10px] font-bold text-emerald-100/80 flex items-center justify-center">×</button>
+                    </div>`).join('');
+            }
+
+            function addBubble(item) {
+                if (!msg.bubbles.some((b) => b.key === item.key)) {
+                    msg.bubbles.push({ key: item.key, title: item.title });
+                    saveMsg();
+                }
+                renderBubbles();
+            }
+
+            /* ---------- Bảng tùy chọn ba chấm ---------- */
+            function openSheet(i) {
+                const it = msg.items[i];
+                if (!it) return;
+                msg.sheetIdx = i;
+                const fav = msg.fav.includes(it.key);
+                const muted = msg.muted.includes(it.key);
+                document.getElementById('msg-sheet-head').innerHTML = `
+                    <div class="w-14 h-14 ${it.type === 'group' ? 'rounded-2xl' : 'rounded-full'} bg-[#22c55e]/15 border border-[#22c55e]/45 text-[#22c55e] text-xl font-extrabold flex items-center justify-center shrink-0">${msgInitial(it.title)}</div>
+                    <div class="max-w-full text-sm font-extrabold text-white truncate">${escapeHtml(it.title)}</div>`;
+                const rows = [
+                    ['bubble', msgIcon(MSG_PATHS.bubble), 'Mở bóng chat'],
+                    ['mute', msgIcon(muted ? MSG_PATHS.bell : MSG_PATHS.bellOff), muted ? 'Bật thông báo' : 'Tắt thông báo']
+                ];
+                if (it.type === 'user') rows.push(['group', msgIcon(MSG_PATHS.group), 'Tạo nhóm cùng ' + it.title]);
+                rows.push(
+                    ['fav', msgIcon(MSG_PATHS.star, 'w-5 h-5', fav ? 'currentColor' : 'none'), fav ? 'Bỏ ngôi sao bạn thân' : 'Ngôi sao bạn thân'],
+                    ['bt2f', msgIcon(MSG_PATHS.link), 'BT2F • Liên Kết Tài Khoản'],
+                    ['shortcut', msgIcon(MSG_PATHS.phone), 'Lối tắt màn hình chính'],
+                    ['note', msgIcon(MSG_PATHS.note), msg.notes[it.key] ? 'Sửa ghi chú cùng ' + it.title : 'Tạo ghi chú cùng ' + it.title]
+                );
+                document.getElementById('msg-sheet-items').innerHTML = rows.map((r) => `
+                    <button type="button" data-sheet-action="${r[0]}"
+                            class="tap-btn w-full text-left px-3 py-3 rounded-xl text-sm font-bold text-emerald-50 hover:bg-[#22c55e]/10 flex items-center gap-3">
+                        <span class="w-6 flex justify-center text-[#22c55e] shrink-0">${r[1]}</span><span class="min-w-0 truncate">${escapeHtml(r[2])}</span>
+                    </button>`).join('');
+                const sheet = document.getElementById('msg-sheet');
+                sheet.classList.remove('hidden');
+                sheet.classList.add('flex');
+            }
+
+            function closeSheet() {
+                const sheet = document.getElementById('msg-sheet');
+                sheet.classList.add('hidden');
+                sheet.classList.remove('flex');
+            }
+
+            function genBT2FCode() {
+                const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                let code = 'BT2F-';
+                for (let k = 0; k < 6; k++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+                return code;
+            }
+
+            function copyText(text, okMsg) {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(
+                        () => showToast(okMsg),
+                        () => showToast('Không sao chép được trên thiết bị này')
+                    );
+                } else {
+                    showToast('Không sao chép được trên thiết bị này');
+                }
+            }
+
+            function openBT2F(it) {
+                if (!isAccountUser()) {
+                    openModal('BT2F • Liên Kết Tài Khoản',
+                        '<p class="text-xs text-emerald-100/75 leading-relaxed">BT2F chỉ dùng được khi bạn có tài khoản. Hãy đăng xuất rồi đăng ký hoặc đăng nhập, chế độ Vào nhanh không dùng được.</p>',
+                        [{ label: 'Đóng', primary: true, onClick: closeModal }]);
+                    return;
+                }
+                const render = () => {
+                    const link = msg.bt2f[it.key];
+                    const owner = ownerRecord();
+                    const guestN = link ? (msg.guestStrikes[link.borrowerId] || 0) : 0;
+                    document.getElementById('msg-modal-body').innerHTML = `
+                        <p class="text-xs text-emerald-100/75 leading-relaxed">Cho một người mượn tài khoản của bạn để chat với <b class="text-white">${escapeHtml(it.title)}</b> mà không cần đăng nhập. Mã chỉ dùng được cho đúng ID người mượn.</p>
+                        ${link
+                            ? '<div class="bt-card-subtle rounded-2xl px-4 py-3 flex flex-col items-center gap-1"><span class="text-[11px] text-emerald-100/60">Dành cho ID người mượn: <b class="text-white">@' + escapeHtml(link.borrowerId) + '</b></span><span class="text-lg font-extrabold tracking-widest text-[#22c55e]">' + escapeHtml(link.code) + '</span></div>'
+                            : '<div class="flex flex-col gap-1.5"><label for="bt2f-borrower-input" class="text-[11px] font-semibold text-emerald-100/70">ID người mượn</label><input id="bt2f-borrower-input" type="text" maxlength="32" autocomplete="off" placeholder="Nhập đúng ID của người mượn..." class="' + INPUT_CLS + '"></div>'}
+                        <div class="bt-card-subtle rounded-2xl px-3.5 py-3 text-[11px] text-emerald-100/75 leading-relaxed flex flex-col gap-1.5">
+                            <div class="font-bold text-white">Quy tắc chịu trách nhiệm</div>
+                            <div>• Mọi tin nhắn của người mượn được ghi bằng ID của người mượn, không bao giờ dùng ID của bạn.</div>
+                            <div>• Người mượn nhắn tục hoặc phản cảm: chỉ ID người mượn bị cảnh cáo, tài khoản của bạn không bị ảnh hưởng.</div>
+                            <div>• Bạn nhắn tục hoặc phản cảm: chỉ tài khoản của bạn bị cảnh cáo.</div>
+                            <div>• Đủ ${MAX_STRIKES} lần cảnh cáo: ID người mượn bị cấm mượn tài khoản, còn tài khoản bị khóa gửi tin trong chat BT2F 24 giờ.</div>
+                        </div>
+                        <div class="flex items-center justify-between gap-2 text-[11px] text-emerald-100/70">
+                            <span>Cảnh cáo của bạn: <b class="text-white">${owner.n}/${MAX_STRIKES}</b></span>
+                            ${link ? '<span>Người mượn: <b class="text-white">' + guestN + '/' + MAX_STRIKES + '</b></span>' : ''}
+                        </div>
+                        <p class="text-[11px] text-emerald-100/45">Hiện mã và cảnh cáo chỉ lưu trên máy này vì app chưa có máy chủ.</p>`;
+                    const actEl = document.getElementById('msg-modal-actions');
+                    actEl.innerHTML = '';
+                    const add = (label, primary, fn) => {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = label;
+                        b.className = primary
+                            ? 'tap-btn px-4 py-2 rounded-xl bg-[#22c55e] text-[#060a08] text-xs font-extrabold'
+                            : 'tap-btn px-3 py-2 rounded-xl bg-[#060a08] border border-[#16281f] text-xs font-semibold text-emerald-100/75';
+                        b.addEventListener('click', fn);
+                        actEl.appendChild(b);
+                    };
+                    add('Đóng', false, closeModal);
+                    if (link) {
+                        add('Gỡ liên kết', false, () => { delete msg.bt2f[it.key]; saveMsg(); renderMessages(); render(); showToast('Đã gỡ liên kết BT2F'); });
+                        add('Sao chép mã', true, () => copyText(link.code, 'Đã sao chép mã BT2F'));
+                    } else {
+                        add('Tạo mã BT2F', true, () => {
+                            const id = (document.getElementById('bt2f-borrower-input').value || '').trim().replace(/^@/, '');
+                            if (!/^[A-Za-z0-9_.]{3,32}$/.test(id)) { showToast('ID gồm 3 đến 32 ký tự chữ, số, dấu chấm hoặc gạch dưới'); return; }
+                            if (id.toLowerCase() === state.session.username.toLowerCase()) { showToast('Không dùng ID của chính bạn làm người mượn'); return; }
+                            if (msg.bannedBorrowers.some((x) => x.toLowerCase() === id.toLowerCase())) { showToast('ID này đã bị cấm mượn tài khoản'); return; }
+                            msg.bt2f[it.key] = { code: genBT2FCode(), borrowerId: id };
+                            saveMsg(); renderMessages(); render();
+                        });
+                    }
+                };
+                openModal('BT2F • Liên Kết Tài Khoản', '', []);
+                render();
+            }
+
+            function openNote(it) {
+                openModal('Ghi chú cùng ' + it.title, `
+                    <textarea id="note-input" rows="4" maxlength="200" placeholder="Viết ghi chú..." class="${INPUT_CLS} resize-none">${escapeHtml(msg.notes[it.key] || '')}</textarea>`,
+                [
+                    { label: 'Hủy', onClick: closeModal },
+                    { label: 'Lưu ghi chú', primary: true, onClick: () => {
+                        const v = document.getElementById('note-input').value.trim();
+                        if (v) msg.notes[it.key] = v; else delete msg.notes[it.key];
+                        saveMsg();
+                        closeModal();
+                        renderMessages();
+                        showToast(v ? 'Đã lưu ghi chú' : 'Đã xoá ghi chú');
+                    } }
+                ]);
+            }
+
+            function handleSheetAction(action) {
+                const it = msg.items[msg.sheetIdx];
+                closeSheet();
+                if (!it) return;
+                if (action === 'bubble') {
+                    addBubble(it);
+                    showToast('Đã mở bóng chat');
+                } else if (action === 'mute') {
+                    const at = msg.muted.indexOf(it.key);
+                    if (at >= 0) { msg.muted.splice(at, 1); showToast('Đã bật thông báo'); }
+                    else { msg.muted.push(it.key); showToast('Đã tắt thông báo'); }
+                    saveMsg();
+                    renderMessages();
+                } else if (action === 'group') {
+                    openCreateGroup(it.title);
+                } else if (action === 'fav') {
+                    const at = msg.fav.indexOf(it.key);
+                    if (at >= 0) { msg.fav.splice(at, 1); showToast('Đã bỏ ngôi sao'); }
+                    else { msg.fav.push(it.key); showToast('Đã ghim lên đầu danh sách'); }
+                    saveMsg();
+                    renderMessages();
+                } else if (action === 'bt2f') {
+                    openBT2F(it);
+                } else if (action === 'shortcut') {
+                    const url = location.href.split('#')[0] + '#chat=' + encodeURIComponent(it.key);
+                    copyText(url, 'Đã sao chép liên kết. Mở nó trong trình duyệt rồi chọn Thêm vào màn hình chính');
+                } else if (action === 'note') {
+                    openNote(it);
+                }
+            }
+
+            function initMessenger() {
+                loadMsg();
+                renderBubbles();
+
+                document.getElementById('msg-create-group-btn').addEventListener('click', () => openCreateGroup(''));
+                document.getElementById('msg-create-server-btn').addEventListener('click', openCreateServer);
+
+                const searchWrap = document.getElementById('msg-search-wrap');
+                const searchInput = document.getElementById('msg-search-input');
+                document.getElementById('msg-search-btn').addEventListener('click', () => {
+                    const opening = searchWrap.classList.contains('hidden');
+                    searchWrap.classList.toggle('hidden', !opening);
+                    if (opening) {
+                        searchInput.focus();
+                    } else {
+                        searchInput.value = '';
+                        msg.query = '';
+                        renderMessages();
+                    }
+                });
+                searchInput.addEventListener('input', (e) => { msg.query = e.target.value || ''; renderMessages(); });
+
+                document.getElementById('messages-view').addEventListener('click', (e) => {
+                    const sheetBtn = e.target.closest('[data-open-sheet]');
+                    if (sheetBtn) { openSheet(Number(sheetBtn.getAttribute('data-open-sheet'))); return; }
+                    const srv = e.target.closest('[data-server]');
+                    if (srv) { openServer(Number(srv.getAttribute('data-server'))); return; }
+                    const go = e.target.closest('[data-msg-go]');
+                    if (go) { goToTab(go.getAttribute('data-msg-go')); return; }
+                    const row = e.target.closest('[data-open-chat]');
+                    if (row) {
+                        const it = msg.items[Number(row.getAttribute('data-open-chat'))];
+                        if (it) openChat(it.key, it.title, it.type === 'group' ? it.members.length + ' thành viên' : '');
+                    }
+                });
+
+                document.getElementById('msg-sheet-backdrop').addEventListener('click', closeSheet);
+                document.getElementById('msg-sheet-items').addEventListener('click', (e) => {
+                    const b = e.target.closest('[data-sheet-action]');
+                    if (b) handleSheetAction(b.getAttribute('data-sheet-action'));
+                });
+                document.getElementById('msg-modal').addEventListener('click', (e) => {
+                    if (e.target.id === 'msg-modal') closeModal();
+                });
+
+                document.getElementById('chat-back-btn').addEventListener('click', closeChat);
+                document.getElementById('chat-bt2f-bar').addEventListener('click', (e) => {
+                    const b = e.target.closest('[data-send-as]');
+                    if (!b) return;
+                    msg.sendAs = b.getAttribute('data-send-as');
+                    updateBT2FBar();
+                });
+                document.getElementById('chat-form').addEventListener('submit', handleChatSend);
+
+                document.getElementById('chat-bubbles').addEventListener('click', (e) => {
+                    const close = e.target.closest('[data-bubble-close]');
+                    if (close) {
+                        msg.bubbles.splice(Number(close.getAttribute('data-bubble-close')), 1);
+                        saveMsg();
+                        renderBubbles();
+                        return;
+                    }
+                    const open = e.target.closest('[data-bubble-open]');
+                    if (open) {
+                        const b = msg.bubbles[Number(open.getAttribute('data-bubble-open'))];
+                        if (b) openChat(b.key, b.title, '');
+                    }
+                });
+
+                /* Mở thẳng cuộc trò chuyện từ lối tắt (#chat=...) */
+                const m = /^#chat=(.+)$/.exec(location.hash || '');
+                if (m && state.session) {
+                    let key = '';
+                    try { key = decodeURIComponent(m[1]); } catch (_e) { key = ''; }
+                    const it = msgItems().find((x) => x.key === key);
+                    if (it) {
+                        setTimeout(() => {
+                            setNavSet('b');
+                            setTimeout(() => {
+                                goToTab('messages');
+                                openChat(it.key, it.title, it.type === 'group' ? it.members.length + ' thành viên' : '');
+                            }, 700);
+                        }, 100);
+                    }
+                }
+            }
+
+            function setNavSet(setName) {
+                if (state.navAnimating || setName === state.navSet) return;
+                state.navAnimating = true;
+
+                const a = document.getElementById('nav-set-a');
+                const b = document.getElementById('nav-set-b');
+                const current = state.navSet === 'a' ? a : b;
+                const next = setName === 'a' ? a : b;
+                if (!a || !b) {
+                    state.navAnimating = false;
+                    return;
+                }
+
+                /* Bước 1: bộ nút hiện tại trượt ra hai bên, nút Chuyển đổi xoay */
+                current.classList.add('nav-out');
+
+                setTimeout(() => {
+                    /* Bước 2: đổi sang bộ nút mới, trượt vào từ hai bên */
+                    current.classList.remove('nav-out');
+                    current.classList.add('hidden');
+                    current.classList.remove('grid');
+                    next.classList.remove('hidden');
+                    next.classList.add('grid', 'nav-in');
+                    state.navSet = setName;
+
+                    const profileScreen = document.getElementById('profile-screen');
+                    if (profileScreen) profileScreen.classList.add('hidden');
+                    setActiveNavTab(setName === 'a' ? 'home' : 'friends');
+
+                    setTimeout(() => {
+                        next.classList.remove('nav-in');
+                        state.navAnimating = false;
+                    }, 320);
+                }, 200);
+            }
+
+            function openReportModal(post) {
+                const reasons = ['Spam hoặc quảng cáo', 'Ngôn từ tục tĩu, phản cảm', 'Thông tin sai lệch', 'Quấy rối hoặc xúc phạm', 'Lý do khác'];
+                openModal('Báo cáo bài viết', `
+                    <div class="text-[11px] text-emerald-100/65">Chọn lý do báo cáo bài của ${escapeHtml(post.author || 'thành viên')}.</div>
+                    <div class="flex flex-col gap-1.5">
+                        ${reasons.map((r, i) => `
+                            <label class="flex items-center gap-3 px-3 py-2.5 rounded-xl bt-card-subtle cursor-pointer">
+                                <input type="radio" name="report-reason" value="${i}" class="w-4 h-4 accent-[#22c55e]">
+                                <span class="text-sm font-semibold text-white">${escapeHtml(r)}</span>
+                            </label>`).join('')}
+                    </div>`,
+                [
+                    { label: 'Hủy', onClick: closeModal },
+                    { label: 'Gửi báo cáo', primary: true, onClick: () => {
+                        const picked = document.querySelector('input[name="report-reason"]:checked');
+                        if (!picked) { showToast('Hãy chọn một lý do'); return; }
+                        state.reports.push({ postId: post.id, reason: reasons[Number(picked.value)], t: Date.now() });
+                        writeJSON(STORAGE_KEYS.REPORTS, state.reports);
+                        closeModal();
+                        renderPostsFeed();
+                        showToast('Đã gửi báo cáo. Cảm ơn bạn');
+                    } }
+                ]);
+            }
+
+            function handlePostAction(action, postId, boxEl) {
+                const idx = state.posts.findIndex((p) => p.id === postId);
+                if (idx < 0) return;
+                const post = state.posts[idx];
+
+                if (action === 'hide') {
+                    if (!state.hiddenIds.includes(postId)) state.hiddenIds.push(postId);
+                    writeJSON(STORAGE_KEYS.HIDDEN, state.hiddenIds);
+                    state.openMenuId = null;
+                    showToast('Đã ẩn bài viết');
+                } else if (action === 'unhide') {
+                    state.hiddenIds = state.hiddenIds.filter((id) => id !== postId);
+                    writeJSON(STORAGE_KEYS.HIDDEN, state.hiddenIds);
+                } else if (action === 'report') {
+                    state.openMenuId = null;
+                    renderPostsFeed();
+                    if (state.reports.some((r) => r.postId === postId)) {
+                        showToast('Bạn đã báo cáo bài viết này');
+                    } else {
+                        openReportModal(post);
+                    }
+                    return;
+                } else if (action === 'toggle-menu') {
+                    state.openMenuId = state.openMenuId === postId ? null : postId;
+                    state.confirmDeleteId = null;
+                } else if (action === 'delete') {
+                    if (state.confirmDeleteId !== postId) {
+                        state.confirmDeleteId = postId;
+                    } else {
+                        state.posts.splice(idx, 1);
+                        writeJSON(STORAGE_KEYS.POSTS, state.posts);
+                        state.openMenuId = null;
+                        state.confirmDeleteId = null;
+                        showToast('Đã xoá bài viết');
+                    }
+                } else if (action === 'edit') {
+                    state.editingId = postId;
+                    state.openMenuId = null;
+                    state.confirmDeleteId = null;
+                } else if (action === 'cancel-edit') {
+                    state.editingId = null;
+                } else if (action === 'save-edit') {
+                    const next = ((boxEl && boxEl.value) || '').trim();
+                    if (!next) {
+                        showToast('Nội dung không được để trống');
+                        return;
+                    }
+                    post.caption = next;
+                    writeJSON(STORAGE_KEYS.POSTS, state.posts);
+                    state.editingId = null;
+                    showToast('Đã cập nhật bài viết');
+                } else if (action === 'save') {
+                    const at = state.savedIds.indexOf(postId);
+                    if (at >= 0) {
+                        state.savedIds.splice(at, 1);
+                        showToast('Đã bỏ lưu bài viết');
+                    } else {
+                        state.savedIds.push(postId);
+                        showToast('Đã lưu bài viết');
+                    }
+                    writeJSON(STORAGE_KEYS.SAVED, state.savedIds);
+                    state.openMenuId = null;
+                } else if (action === 'share') {
+                    const text = (post.author || '') + ': ' + (post.caption || '');
+                    state.openMenuId = null;
+                    if (navigator.share) {
+                        navigator.share({ title: 'BetTanOs Team', text: text }).catch(() => {});
+                    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(
+                            () => showToast('Đã sao chép nội dung bài viết'),
+                            () => showToast('Không chia sẻ được trên thiết bị này')
+                        );
+                    } else {
+                        showToast('Không chia sẻ được trên thiết bị này');
+                    }
+                }
+                renderPostsFeed();
+            }
+
+            function openProfileScreen() {
+                syncProfileUI();
+                setActiveNavTab('profile');
+                document.getElementById('profile-screen').classList.remove('hidden');
+            }
+
+            function closeProfileScreen() {
+                state.isEditingProfile = false;
+                document.getElementById('profile-edit-form').classList.add('hidden');
+                document.getElementById('profile-edit-form').classList.remove('flex');
+                document.getElementById('profile-screen').classList.add('hidden');
+                setActiveNavTab('home');
+            }
+
+            function activateSessionAndShowApp(sessionObj, toastText) {
+                state.session = sessionObj;
+                if (sessionObj && sessionObj.displayName) {
+                    state.profile.displayName = sessionObj.displayName;
+                }
+
+                const rememberCheckbox = document.getElementById('remember-login-checkbox');
+                if (!rememberCheckbox || rememberCheckbox.checked) {
+                    writeJSON(STORAGE_KEYS.SESSION, sessionObj);
+                } else {
+                    try {
+                        localStorage.removeItem(STORAGE_KEYS.SESSION);
+                    } catch (_err) {
+                        // Bỏ qua
+                    }
+                }
+                writeJSON(STORAGE_KEYS.PROFILE, state.profile);
+
+                syncProfileUI();
+                setActiveNavTab('home');
+
+                const profileScreen = document.getElementById('profile-screen');
+                const authScreen = document.getElementById('auth-screen');
+                const mainApp = document.getElementById('main-app');
+
+                if (profileScreen) {
+                    profileScreen.classList.add('hidden');
+                }
+                if (mainApp) {
+                    mainApp.classList.remove('hidden');
+                    mainApp.style.display = 'flex';
+                    mainApp.style.pointerEvents = 'auto';
+                }
+                if (authScreen) {
+                    authScreen.classList.add('hidden', 'auth-hidden');
+                    authScreen.style.display = 'none';
+                    authScreen.style.pointerEvents = 'none';
+                }
+
+                if (toastText) {
+                    showToast(toastText);
+                }
+            }
+
+            /* UID gồm 8 hoặc 9 chữ số, duy nhất trong danh sách tài khoản */
+            function genUid(users) {
+                for (let tries = 0; tries < 50; tries++) {
+                    const len = Math.random() < 0.5 ? 8 : 9;
+                    let uid = String(1 + Math.floor(Math.random() * 9));
+                    for (let i = 1; i < len; i++) uid += String(Math.floor(Math.random() * 10));
+                    if (!users.some((u) => u.uid === uid)) return uid;
+                }
+                return String(Date.now()).slice(-9);
+            }
+
+            /* Tài khoản cũ chưa có UID thì cấp ngay */
+            function ensureUid(sessionObj) {
+                if (!sessionObj || !sessionObj.username || sessionObj.username === 'quick_member') return sessionObj;
+                const users = readJSON(STORAGE_KEYS.USERS, []);
+                const rec = users.find((u) => u.username.toLowerCase() === sessionObj.username.toLowerCase());
+                if (rec) {
+                    if (!rec.uid) {
+                        rec.uid = genUid(users);
+                        writeJSON(STORAGE_KEYS.USERS, users);
+                    }
+                    sessionObj.uid = rec.uid;
+                }
+                return sessionObj;
+            }
+
+            function handleQuickAccess() {
+                const savedProfile = readJSON(STORAGE_KEYS.PROFILE, null);
+                const displayName = (savedProfile && savedProfile.displayName) ? savedProfile.displayName : 'Thành Viên BT';
+                if (savedProfile && savedProfile.bio) {
+                    state.profile.bio = savedProfile.bio;
+                }
+
+                activateSessionAndShowApp({
+                    username: 'quick_member',
+                    displayName: displayName,
+                    method: 'Vào nhanh',
+                    loggedInAt: Date.now()
+                }, 'Đã vào nhanh (' + displayName + ')');
+            }
+
+            function handleAuthSubmit(event) {
+                if (event) {
+                    event.preventDefault();
+                }
+
+                const username = document.getElementById('auth-username').value.trim();
+                const password = document.getElementById('auth-password').value.trim();
+                const displayNameInput = document.getElementById('auth-display-name').value.trim();
+                const errorMsg = document.getElementById('auth-error-msg');
+
+                if (!username || !password) {
+                    errorMsg.textContent = 'Vui lòng nhập đầy đủ tên tài khoản và mật khẩu.';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                const users = readJSON(STORAGE_KEYS.USERS, []);
+
+                if (state.authMode === 'register') {
+                    const finalName = displayNameInput || username;
+                    const exists = users.some((u) => u.username.toLowerCase() === username.toLowerCase());
+                    if (exists) {
+                        errorMsg.textContent = 'Tên tài khoản đã tồn tại, hãy chọn tên khác.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
+
+                    const newUid = genUid(users);
+                    users.push({
+                        username: username,
+                        password: password,
+                        displayName: finalName,
+                        uid: newUid
+                    });
+                    writeJSON(STORAGE_KEYS.USERS, users);
+                    errorMsg.classList.add('hidden');
+
+                    activateSessionAndShowApp({
+                        username: username,
+                        displayName: finalName,
+                        uid: newUid,
+                        method: 'Đăng ký tài khoản'
+                    }, 'Tạo tài khoản thành công (' + finalName + ')');
+                } else {
+                    const matched = users.find((u) => u.username.toLowerCase() === username.toLowerCase());
+                    if (!matched) {
+                        errorMsg.textContent = 'Tài khoản chưa tồn tại. Hãy chọn Đăng Ký Mới hoặc Vào nhanh.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
+                    if (matched.password !== password) {
+                        errorMsg.textContent = 'Mật khẩu không đúng, vui lòng thử lại.';
+                        errorMsg.classList.remove('hidden');
+                        return;
+                    }
+
+                    const finalName = matched.displayName || username;
+                    errorMsg.classList.add('hidden');
+
+                    activateSessionAndShowApp(ensureUid({
+                        username: username,
+                        displayName: finalName,
+                        method: 'Đăng nhập tài khoản'
+                    }), 'Đăng nhập thành công (' + finalName + ')');
+                }
+            }
+
+            /* Tạo hoặc tìm tài khoản nội bộ gắn với tài khoản Google rồi vào app */
+            function handleGoogleUser(g) {
+                if (!g || !g.uid) return;
+                const users = readJSON(STORAGE_KEYS.USERS, []);
+                let rec = users.find((u) => u.googleUid === g.uid);
+                if (!rec) {
+                    rec = {
+                        username: 'g_' + g.uid,
+                        password: '',
+                        displayName: g.displayName,
+                        uid: genUid(users),
+                        googleUid: g.uid,
+                        email: g.email,
+                        provider: 'google'
+                    };
+                    users.push(rec);
+                    writeJSON(STORAGE_KEYS.USERS, users);
+                }
+                const savedProfile = readJSON(STORAGE_KEYS.PROFILE, null);
+                if (savedProfile && savedProfile.bio) state.profile.bio = savedProfile.bio;
+
+                activateSessionAndShowApp({
+                    username: rec.username,
+                    displayName: rec.displayName || g.displayName,
+                    uid: rec.uid,
+                    email: rec.email || g.email,
+                    method: 'Google'
+                }, 'Đăng nhập Google thành công (' + (rec.displayName || g.displayName) + ')');
+            }
+
+            async function handleGoogleLogin() {
+                const btn = document.getElementById('google-login-btn');
+                const label = document.getElementById('google-login-label');
+                const errorMsg = document.getElementById('auth-error-msg');
+                errorMsg.classList.add('hidden');
+
+                if (!window.btFirebase) {
+                    errorMsg.textContent = 'Không tải được Firebase. Hãy kiểm tra mạng rồi tải lại trang.';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+                if (location.protocol === 'file:') {
+                    errorMsg.textContent = 'Đăng nhập Google không chạy khi mở file trực tiếp. Hãy mở app qua một địa chỉ http(s) đã được thêm vào Authorized domains của Firebase.';
+                    errorMsg.classList.remove('hidden');
+                    return;
+                }
+
+                btn.disabled = true;
+                label.textContent = 'Đang mở Google...';
+                try {
+                    const user = await window.btFirebase.signIn();
+                    if (user) handleGoogleUser(user);
+                } catch (err) {
+                    const code = (err && err.code) || '';
+                    let text = 'Đăng nhập Google thất bại, vui lòng thử lại.';
+                    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') text = 'Bạn đã đóng cửa sổ đăng nhập Google.';
+                    else if (code === 'auth/unauthorized-domain') text = 'Tên miền này chưa được thêm vào Authorized domains trong Firebase Authentication.';
+                    else if (code === 'auth/operation-not-allowed') text = 'Chưa bật phương thức Google trong Firebase Authentication.';
+                    else if (code === 'auth/network-request-failed') text = 'Lỗi mạng, vui lòng kiểm tra kết nối.';
+                    errorMsg.textContent = text;
+                    errorMsg.classList.remove('hidden');
+                } finally {
+                    btn.disabled = false;
+                    label.textContent = 'Đăng nhập bằng Google';
+                }
+            }
+
+            function handleLogout() {
+                try {
+                    localStorage.removeItem(STORAGE_KEYS.SESSION);
+                } catch (_err) {
+                    // Bỏ qua
+                }
+                if (window.btFirebase) window.btFirebase.signOut();
+                state.session = null;
+                closeProfileScreen();
+                document.getElementById('auth-password').value = '';
+                document.getElementById('auth-error-msg').classList.add('hidden');
+
+                const authScreen = document.getElementById('auth-screen');
+                if (authScreen) {
+                    authScreen.classList.remove('hidden', 'auth-hidden');
+                    authScreen.style.display = 'flex';
+                    authScreen.style.pointerEvents = 'auto';
+                }
+                showToast('Đã đăng xuất tài khoản');
+            }
+
+            function toggleEditProfileForm() {
+                const formEl = document.getElementById('profile-edit-form');
+                const nameInput = document.getElementById('edit-profile-name-input');
+                const bioInput = document.getElementById('edit-profile-bio-input');
+                if (!formEl) return;
+
+                state.isEditingProfile = !state.isEditingProfile;
+                if (state.isEditingProfile) {
+                    if (nameInput) nameInput.value = state.profile.displayName || 'Thành Viên BT';
+                    if (bioInput) bioInput.value = state.profile.bio || 'Thành viên cộng đồng BetTanOs Team.';
+                    formEl.classList.remove('hidden');
+                    formEl.classList.add('flex');
+                } else {
+                    formEl.classList.add('hidden');
+                    formEl.classList.remove('flex');
+                }
+            }
+
+            function handleSaveProfile(event) {
+                if (event) {
+                    event.preventDefault();
+                }
+                const nameInput = document.getElementById('edit-profile-name-input');
+                const bioInput = document.getElementById('edit-profile-bio-input');
+                const nextName = (nameInput && nameInput.value ? nameInput.value : '').trim() || 'Thành Viên BT';
+                const nextBio = (bioInput && bioInput.value ? bioInput.value : '').trim() || 'Thành viên cộng đồng BetTanOs Team.';
+
+                state.profile.displayName = nextName;
+                state.profile.bio = nextBio;
+                if (state.session) {
+                    state.session.displayName = nextName;
+                    const rememberCheckbox = document.getElementById('remember-login-checkbox');
+                    if (!rememberCheckbox || rememberCheckbox.checked) {
+                        writeJSON(STORAGE_KEYS.SESSION, state.session);
+                    }
+                }
+                writeJSON(STORAGE_KEYS.PROFILE, state.profile);
+
+                state.isEditingProfile = false;
+                const formEl = document.getElementById('profile-edit-form');
+                if (formEl) {
+                    formEl.classList.add('hidden');
+                    formEl.classList.remove('flex');
+                }
+
+                syncProfileUI();
+                showToast('Đã lưu hồ sơ cá nhân');
+            }
+
+            /* Gắn sự kiện click trực tiếp + hỗ trợ chạm trên mobile mà không chặn click native */
+            function bindTapAndClick(el, handler) {
+                if (!el) return;
+                let touchStartX = 0;
+                let touchStartY = 0;
+                let touchMoved = false;
+                let handledByTouch = false;
+
+                el.addEventListener('touchstart', (e) => {
+                    handledByTouch = false;
+                    touchMoved = false;
+                    if (e.touches && e.touches.length > 0) {
+                        touchStartX = e.touches[0].clientX;
+                        touchStartY = e.touches[0].clientY;
+                    }
+                }, { passive: true });
+
+                el.addEventListener('touchmove', (e) => {
+                    if (!e.touches || e.touches.length === 0) return;
+                    const dx = Math.abs(e.touches[0].clientX - touchStartX);
+                    const dy = Math.abs(e.touches[0].clientY - touchStartY);
+                    if (dx > 12 || dy > 12) {
+                        touchMoved = true;
+                    }
+                }, { passive: true });
+
+                el.addEventListener('touchend', (e) => {
+                    if (touchMoved) return;
+                    handledByTouch = true;
+                    if (e.cancelable) {
+                        e.preventDefault();
+                    }
+                    handler(e);
+                }, { passive: false });
+
+                el.addEventListener('click', (e) => {
+                    if (handledByTouch) {
+                        handledByTouch = false;
+                        return;
+                    }
+                    handler(e);
+                });
+            }
+
+            function initApp() {
+                const savedProfile = readJSON(STORAGE_KEYS.PROFILE, null);
+                if (savedProfile) {
+                    state.profile.displayName = savedProfile.displayName || 'Thành Viên BT';
+                    state.profile.bio = savedProfile.bio || 'Thành viên cộng đồng BetTanOs Team.';
+                }
+
+                const savedPosts = readJSON(STORAGE_KEYS.POSTS, null);
+                state.posts = Array.isArray(savedPosts) ? savedPosts : DEFAULT_POSTS.slice();
+                const savedFriends = readJSON(STORAGE_KEYS.FRIENDS, []);
+                state.friends = Array.isArray(savedFriends) ? savedFriends.filter((n) => typeof n === 'string') : [];
+                const hid = readJSON(STORAGE_KEYS.HIDDEN, []);
+                state.hiddenIds = Array.isArray(hid) ? hid : [];
+                const reps = readJSON(STORAGE_KEYS.REPORTS, []);
+                state.reports = Array.isArray(reps) ? reps : [];
+                const savedIds = readJSON(STORAGE_KEYS.SAVED, []);
+                state.savedIds = Array.isArray(savedIds) ? savedIds : [];
+                writeJSON(STORAGE_KEYS.POSTS, state.posts);
+
+                const savedSession = readJSON(STORAGE_KEYS.SESSION, null);
+                const authScreen = document.getElementById('auth-screen');
+                const mainApp = document.getElementById('main-app');
+
+                if (savedSession && (savedSession.displayName || savedSession.username)) {
+                    ensureUid(savedSession);
+                    writeJSON(STORAGE_KEYS.SESSION, savedSession);
+                    state.session = savedSession;
+                    if (savedSession.displayName) {
+                        state.profile.displayName = savedSession.displayName;
+                    }
+                    syncProfileUI();
+                    setActiveNavTab('home');
+                    if (mainApp) {
+                        mainApp.style.display = 'flex';
+                        mainApp.style.pointerEvents = 'auto';
+                    }
+                    if (authScreen) {
+                        authScreen.classList.add('hidden', 'auth-hidden');
+                        authScreen.style.display = 'none';
+                        authScreen.style.pointerEvents = 'none';
+                    }
+                } else {
+                    syncProfileUI();
+                    if (authScreen) {
+                        authScreen.classList.remove('hidden', 'auth-hidden');
+                        authScreen.style.display = 'flex';
+                        authScreen.style.pointerEvents = 'auto';
+                    }
+                }
+
+                bindTapAndClick(document.getElementById('tab-login-btn'), () => setAuthMode('login'));
+                bindTapAndClick(document.getElementById('tab-register-btn'), () => setAuthMode('register'));
+                bindTapAndClick(document.getElementById('quick-access-btn'), handleQuickAccess);
+                bindTapAndClick(document.getElementById('google-login-btn'), handleGoogleLogin);
+
+                /* Quay lại từ trang đăng nhập Google (chế độ redirect) */
+                if (window.btFirebase && window.btFirebase.redirectPromise) {
+                    window.btFirebase.redirectPromise.then((user) => { if (user) handleGoogleUser(user); });
+                }
+
+                bindTapAndClick(document.getElementById('toggle-password-btn'), () => {
+                    const pwdInput = document.getElementById('auth-password');
+                    const toggleBtn = document.getElementById('toggle-password-btn');
+                    if (pwdInput.type === 'password') {
+                        pwdInput.type = 'text';
+                        toggleBtn.textContent = 'Ẩn';
+                    } else {
+                        pwdInput.type = 'password';
+                        toggleBtn.textContent = 'Hiện';
+                    }
+                });
+
+                document.getElementById('auth-form').addEventListener('submit', handleAuthSubmit);
+
+                /* Điều hướng 5 nút phía dưới */
+                document.querySelectorAll('[data-nav-tab]').forEach((btn) => {
+                    bindTapAndClick(btn, () => {
+                        goToTab(btn.getAttribute('data-nav-tab'));
+                    });
+                });
+
+                document.querySelectorAll('[data-nav-switch]').forEach((btn) => {
+                    bindTapAndClick(btn, () => {
+                        setNavSet(state.navSet === 'a' ? 'b' : 'a');
+                    });
+                });
+
+                /* Điều khiển màn hình Trang Cá Nhân */
+                bindTapAndClick(document.getElementById('close-profile-btn'), closeProfileScreen);
+                bindTapAndClick(document.getElementById('toggle-edit-profile-btn'), toggleEditProfileForm);
+                bindTapAndClick(document.getElementById('cancel-edit-profile-btn'), () => {
+                    state.isEditingProfile = false;
+                    document.getElementById('profile-edit-form').classList.add('hidden');
+                    document.getElementById('profile-edit-form').classList.remove('flex');
+                });
+                document.getElementById('profile-edit-form').addEventListener('submit', handleSaveProfile);
+                bindTapAndClick(document.getElementById('profile-logout-btn'), handleLogout);
+                bindTapAndClick(document.getElementById('profile-uid-copy'), () => {
+                    const uid = state.session && state.session.uid;
+                    if (uid) copyText(uid, 'Đã sao chép UID ' + uid);
+                });
+
+                /* Sự kiện màn hình Bài Viết */
+                bindTapAndClick(document.getElementById('posts-info-btn'), () => {
+                    showToast('BetTanOs Team • Cộng đồng chia sẻ');
+                });
+
+                const searchInput = document.getElementById('posts-search-input');
+                if (searchInput) {
+                    searchInput.addEventListener('input', (e) => {
+                        state.searchQuery = e.target.value || '';
+                        renderPostsFeed();
+                    });
+                }
+
+                const fileInput = document.getElementById('post-image-file-input');
+                if (fileInput) {
+                    fileInput.addEventListener('change', (e) => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = (ev) => {
+                            state.draftImageData = ev.target && ev.target.result ? String(ev.target.result) : '';
+                            if (state.draftImageData) {
+                                document.getElementById('post-image-preview-img').src = state.draftImageData;
+                                document.getElementById('post-image-preview-wrap').classList.remove('hidden');
+                            }
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                }
+
+                bindTapAndClick(document.getElementById('remove-post-image-btn'), () => {
+                    state.draftImageData = '';
+                    document.getElementById('post-image-file-input').value = '';
+                    document.getElementById('post-image-preview-img').src = '';
+                    document.getElementById('post-image-preview-wrap').classList.add('hidden');
+                });
+
+                document.getElementById('post-composer-form').addEventListener('submit', handleCreatePost);
+
+                initHome();
+                initSwipe();
+                initNavDrag();
+                initMessenger();
+
+                /* Bạn bè */
+                document.getElementById('friend-add-form').addEventListener('submit', handleAddFriend);
+                document.getElementById('friends-list').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-friend-remove]');
+                    if (!btn) return;
+                    const idx = Number(btn.getAttribute('data-friend-remove'));
+                    if (Number.isInteger(idx) && idx >= 0 && idx < state.friends.length) {
+                        state.friends.splice(idx, 1);
+                        writeJSON(STORAGE_KEYS.FRIENDS, state.friends);
+                        renderFriends();
+                        showToast('Đã xoá bạn bè');
+                    }
+                });
+
+                /* Menu 3 chấm trên từng bài viết */
+                document.getElementById('posts-feed-list').addEventListener('click', (e) => {
+                    const btn = e.target.closest('[data-post-action]');
+                    if (!btn) return;
+                    const pid = btn.getAttribute('data-post-id');
+                    const box = document.querySelector('[data-edit-box="' + pid + '"]');
+                    handlePostAction(btn.getAttribute('data-post-action'), pid, box);
+                });
+                document.addEventListener('click', (e) => {
+                    if (state.openMenuId && !e.target.closest('[data-post-action]')) {
+                        state.openMenuId = null;
+                        state.confirmDeleteId = null;
+                        renderPostsFeed();
+                    }
+                });
+
+                window.addEventListener('resize', () => {
+                    if (state.activeTab === 'posts') {
+                        document.querySelectorAll('[data-nether-canvas="true"]').forEach((canvas) => {
+                            renderNetherIllustrationCanvas(canvas);
+                        });
+                    }
+                });
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', initApp);
+            } else {
+                initApp();
+            }
+        })();
+    </script>
+</body>
+</html>
